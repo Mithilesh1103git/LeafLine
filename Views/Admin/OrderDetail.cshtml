@@ -1,0 +1,151 @@
+@model LeafLine.Models.AdminOrderDetailViewModel
+@using LeafLine.Models.Database
+@{
+    var order = Model.Order;
+    ViewData["Title"] = $"Order {order.OrderNumber} | LeafLine Admin";
+    var delivery = order.Delivery;
+}
+
+<div class="container py-4">
+    <nav class="small mb-2"><a asp-controller="Admin" asp-action="Orders">← Back to orders</a></nav>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Order @order.OrderNumber</h1>
+            <div class="small text-muted">Placed @order.CreatedAtUtc.ToString("d MMM yyyy, HH:mm") UTC · @order.User.Email</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="badge @(order.Status == OrderStatus.NeedsReview ? "text-bg-warning" : "text-bg-secondary")">@order.Status</span>
+            <span class="badge text-bg-light">Payment: @order.PaymentStatus</span>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    @if (order.Status == OrderStatus.NeedsReview)
+    {
+        <div class="alert alert-warning" role="status">
+            Payment was received but stock ran out before the order could be reserved. Restock the items and move the order to Processing, or cancel it.
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card mb-4">
+                <div class="card-header">Items</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var item in order.Items.OrderBy(i => i.ProductName))
+                    {
+                        <li class="list-group-item bg-transparent d-flex justify-content-between">
+                            <span>@item.ProductName <span class="text-muted small">× @item.Quantity at @order.CurrencyCode @item.UnitPrice.ToString("N2")</span></span>
+                            <span>@order.CurrencyCode @item.LineTotal.ToString("N2")</span>
+                        </li>
+                    }
+                </ul>
+                <div class="card-body d-flex justify-content-between fw-semibold">
+                    <span>Total</span>
+                    <span>@order.CurrencyCode @order.TotalAmount.ToString("N2")</span>
+                </div>
+            </div>
+
+            <div class="card card-body mb-4">
+                <h2 class="h6">Delivery address</h2>
+                <address class="mb-0">
+                    @order.RecipientName<br />
+                    @order.AddressLine1<br />
+                    @if (!string.IsNullOrWhiteSpace(order.AddressLine2))
+                    {
+                        @order.AddressLine2<br />
+                    }
+                    @order.City @order.PostalCode<br />
+                    @order.Country
+                </address>
+            </div>
+
+            <div class="card">
+                <div class="card-header">History</div>
+                @if (Model.History.Count == 0)
+                {
+                    <div class="card-body small text-muted">No status changes yet.</div>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var change in Model.History)
+                        {
+                            <li class="list-group-item bg-transparent small">
+                                <span class="badge text-bg-secondary">@change.Field</span>
+                                @change.FromStatus → <strong>@change.ToStatus</strong>
+                                <span class="text-muted">· @change.ChangedAtUtc.ToString("d MMM yyyy, HH:mm") UTC</span>
+                                @if (!string.IsNullOrWhiteSpace(change.Note))
+                                {
+                                    <div>@change.Note</div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card card-body mb-4">
+                <h2 class="h6">Order status</h2>
+                @if (Model.NextOrderStatuses.Count == 0)
+                {
+                    <p class="small text-muted mb-0">This order is @order.Status. No further status changes are possible.</p>
+                }
+                else
+                {
+                    <form asp-controller="Admin" asp-action="ChangeOrderStatus" asp-route-id="@order.Id" method="post">
+                        <label for="order-status" class="form-label">Move to</label>
+                        <select id="order-status" name="status" class="form-select mb-2">
+                            @foreach (var next in Model.NextOrderStatuses)
+                            {
+                                <option value="@next">@next</option>
+                            }
+                        </select>
+                        <label for="order-note" class="form-label">Note (optional)</label>
+                        <input id="order-note" name="note" class="form-control mb-3" maxlength="300" />
+                        <button type="submit" class="btn btn-success w-100">Update order status</button>
+                        <p class="small text-muted mt-2 mb-0">Cancelling returns stock to the catalogue, unless the order was waiting for review.</p>
+                    </form>
+                }
+            </div>
+
+            <div class="card card-body">
+                <h2 class="h6">Delivery</h2>
+                @if (delivery is null)
+                {
+                    <p class="small text-muted mb-0">No delivery record yet. One is created when payment is confirmed.</p>
+                }
+                else
+                {
+                    <form asp-controller="Admin" asp-action="UpdateDelivery" asp-route-id="@order.Id" method="post">
+                        <label for="delivery-status" class="form-label">Status</label>
+                        <select id="delivery-status" name="status" class="form-select mb-2">
+                            @foreach (var option in Model.DeliveryStatusOptions)
+                            {
+                                <option value="@option" selected="@(option == delivery.Status)">@option@(option == delivery.Status ? " (current)" : "")</option>
+                            }
+                        </select>
+                        <label for="carrier" class="form-label">Carrier</label>
+                        <input id="carrier" name="carrier" class="form-control mb-2" maxlength="100" value="@delivery.Carrier" />
+                        <label for="tracking" class="form-label">Tracking number</label>
+                        <input id="tracking" name="trackingNumber" class="form-control mb-2" maxlength="100" value="@delivery.TrackingNumber" />
+                        <label for="delivery-note" class="form-label">Note (optional)</label>
+                        <input id="delivery-note" name="note" class="form-control mb-3" maxlength="300" />
+                        <button type="submit" class="btn btn-success w-100">Save delivery</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

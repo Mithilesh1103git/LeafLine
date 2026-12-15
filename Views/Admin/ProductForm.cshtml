@@ -1,0 +1,114 @@
+@model LeafLine.Models.ProductFormModel
+@using LeafLine.Models.Database
+@{
+    var mode = ViewData["Mode"] as string ?? "Create";
+    var isEdit = mode == "Edit";
+    ViewData["Title"] = isEdit ? "Edit product | LeafLine Admin" : "New product | LeafLine Admin";
+    var typeOptions = LeafLine.Models.ShoppingViewModel.EnumOptions<ProductType>("Choose a type");
+    var lightOptions = LeafLine.Models.ShoppingViewModel.EnumOptions<LightRequirement>("Choose a light need");
+    var spaceOptions = LeafLine.Models.ShoppingViewModel.EnumOptions<GrowingEnvironment>("Choose indoor or outdoor");
+    var petOptions = LeafLine.Models.ShoppingViewModel.BoolOptions("Choose");
+    var petValue = Model.IsPetSafe is bool b ? (b ? "true" : "false") : string.Empty;
+}
+
+<div class="container py-4" style="max-width: 900px">
+    <div class="mb-4">
+        <a asp-controller="Admin" asp-action="Products" class="small">← Back to products</a>
+        <h1 class="h3 mt-2 mb-1">@(isEdit ? "Edit product" : "Add a product")</h1>
+        <p class="text-muted mb-0">Plants need care and suitability details. Pots and supplies do not.</p>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <form asp-controller="Admin" asp-action="@(isEdit ? "EditProduct" : "CreateProduct")" asp-route-id="@(isEdit ? Model.Id : null)" method="post" class="card card-body">
+        @Html.AntiForgeryToken()
+
+        <fieldset class="mb-4">
+            <legend class="h5">Basics</legend>
+            <div class="row g-3">
+                <div class="col-12 col-md-8">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" required />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-4">
+                    <label asp-for="Type" class="form-label"></label>
+                    <select asp-for="Type" asp-items="typeOptions" class="form-select"></select>
+                    <span asp-validation-for="Type" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label asp-for="Price" class="form-label"></label>
+                    <input asp-for="Price" type="number" min="0.01" step="0.01" class="form-control" required />
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label asp-for="CurrencyCode" class="form-label"></label>
+                    <input asp-for="CurrencyCode" class="form-control text-uppercase" maxlength="3" required />
+                    <span asp-validation-for="CurrencyCode" class="text-danger small"></span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label asp-for="StockQuantity" class="form-label"></label>
+                    <input asp-for="StockQuantity" type="number" min="0" step="1" class="form-control" required />
+                    <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                </div>
+                <div class="col-6 col-md-3 d-flex align-items-end">
+                    <div class="form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label"></label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label asp-for="ImageUrl" class="form-label"></label>
+                    <input asp-for="ImageUrl" class="form-control" placeholder="https://…" />
+                    <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="mb-4">
+            <legend class="h5">Plant details <span class="small text-muted fw-normal">(plants only)</span></legend>
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="Light" class="form-label"></label>
+                    <select asp-for="Light" asp-items="lightOptions" class="form-select"></select>
+                    <span asp-validation-for="Light" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="GrowingSpace" class="form-label"></label>
+                    <select asp-for="GrowingSpace" asp-items="spaceOptions" class="form-select"></select>
+                    <span asp-validation-for="GrowingSpace" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="IsPetSafe" class="form-label"></label>
+                    <select name="IsPetSafe" id="IsPetSafe" class="form-select">
+                        @foreach (var option in petOptions)
+                        {
+                            <option value="@option.Value" selected="@(option.Value == petValue)">@option.Text</option>
+                        }
+                    </select>
+                    <span asp-validation-for="IsPetSafe" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="PlantSize" class="form-label"></label>
+                    <input asp-for="PlantSize" class="form-control" placeholder="e.g. Small (15 cm pot)" />
+                    <span asp-validation-for="PlantSize" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="WateringGuidance" class="form-label"></label>
+                    <input asp-for="WateringGuidance" class="form-control" />
+                    <span asp-validation-for="WateringGuidance" class="text-danger small"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">@(isEdit ? "Save changes" : "Add product")</button>
+            <a asp-controller="Admin" asp-action="Products" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

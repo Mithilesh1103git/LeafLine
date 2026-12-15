@@ -1,8 +1,161 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model LeafLine.Data.LandingPageViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "LeafLine | Find your place to grow";
 }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17221b" />
+    <meta name="description" content="Find plants that fit your space, learn what they need, and keep every order in one place with LeafLine." />
+    <title>@ViewData["Title"]</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="~/css/landing-page.css" />
+</head>
+<body>
+<div class="leafline-page">
+    <a class="skip-link" href="#main-content">Skip to content</a>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    <div class="announcement-bar">
+        <span class="announcement-mark" aria-hidden="true">✳</span>
+        <span>@Model.Announcement</span>
+    </div>
+
+    <header class="site-header">
+            <a class="brand" asp-controller="Auth" asp-action="UserLogin"
+            aria-label="@Model.BrandName sign in">
+            <span class="brand-mark" aria-hidden="true">❧</span>
+            <span>@Model.BrandName</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Main navigation">
+            @foreach (var link in Model.Navigation)
+            {
+                    <a asp-controller="@link.Controller" asp-action="@link.Action">@link.Label</a>
+            }
+        </nav>
+
+        <a class="header-login" asp-controller="Auth" asp-action="UserLogin">Sign in <span aria-hidden="true">→</span></a>
+    </header>
+
+    <main id="main-content">
+        <section class="hero" aria-labelledby="hero-title">
+            <img class="hero-image" src="@Model.HeroImageUrl" alt="@Model.HeroImageAlt" />
+            <div class="hero-shade"></div>
+            <div class="hero-copy">
+                <p class="eyebrow">@Model.HeroEyebrow</p>
+                <h1 id="hero-title">@Model.HeroTitle</h1>
+                <p class="hero-description">@Model.HeroDescription</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" asp-controller="Auth" asp-action="UserLogin">@Model.PrimaryActionText <span aria-hidden="true">→</span></a>
+                    <a class="text-link" asp-controller="Auth" asp-action="UserLogin">@Model.SecondaryActionText</a>
+                </div>
+                <p class="hero-note"><span aria-hidden="true">✦</span> Your next favorite plant is just around the corner.</p>
+            </div>
+            <div class="hero-caption"><span class="caption-dot"></span> Find the right plant for your kind of light</div>
+        </section>
+
+        <section class="content-section features-section" aria-labelledby="features-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">@Model.FeaturesEyebrow</p>
+                    <h2 id="features-title">@Model.FeaturesTitle</h2>
+                </div>
+                <p class="section-intro">@Model.FeaturesDescription</p>
+            </div>
+            <div class="feature-grid">
+                @foreach (var feature in Model.Features)
+                {
+                    <a class="feature-card" asp-controller="@feature.Controller" asp-action="@feature.Action">
+                        <span class="feature-topline"><span class="feature-number">@feature.Number</span><span class="feature-icon" aria-hidden="true">@feature.Icon</span></span>
+                        <span class="feature-title">@feature.Title</span>
+                        <span class="feature-description">@feature.Description</span>
+                        <span class="feature-link">Explore in LeafLine <span aria-hidden="true">↗</span></span>
+                    </a>
+                }
+            </div>
+        </section>
+
+        <section class="preview-section" aria-labelledby="preview-title">
+            <div class="preview-copy">
+                <p class="eyebrow">@Model.PreviewEyebrow</p>
+                <h2 id="preview-title">@Model.PreviewTitle</h2>
+                <p>@Model.PreviewDescription</p>
+                <a class="text-link" asp-controller="Auth" asp-action="UserLogin">See what’s inside <span aria-hidden="true">→</span></a>
+            </div>
+            <a class="care-preview" asp-controller="Auth" asp-action="UserLogin" aria-label="Sign in to explore plant care details">
+                <div class="preview-card-top">
+                    <span class="preview-label">PLANT PROFILE</span>
+                    <span class="preview-status"><span></span> CARE DETAILS</span>
+                </div>
+                <div class="preview-plant">
+                    <div class="preview-plant-image" role="img" aria-label="A leafy indoor plant"></div>
+                    <div><span class="preview-overline">CARE THAT MAKES SENSE</span><strong>Your plant, at a glance</strong><small>Helpful details, all together.</small></div>
+                </div>
+                <div class="preview-detail-grid">
+                    @foreach (var detail in Model.PreviewDetails)
+                    {
+                        <div class="preview-detail">
+                            <span class="preview-detail-icon" aria-hidden="true">@detail.Icon</span>
+                            <span><small>@detail.Label</small><strong>@detail.Value</strong></span>
+                        </div>
+                    }
+                </div>
+                <div class="preview-card-footer"><span>Care information designed to be clear</span><span aria-hidden="true">↗</span></div>
+            </a>
+        </section>
+
+        <section class="info-band" aria-label="Delivery information">
+            <div class="info-band-icon" aria-hidden="true">⌖</div>
+            <div><p class="eyebrow">Thoughtful delivery</p><h2>@Model.DeliveryTitle</h2><p>@Model.DeliveryDescription</p></div>
+            <a class="button button-outline" asp-controller="Auth" asp-action="UserLogin">Check delivery options <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="admin-section" aria-labelledby="admin-title">
+            <div class="admin-illustration" aria-hidden="true">
+                <div class="admin-window">
+                    <div class="admin-window-bar"><i></i><i></i><i></i><span>LEAFLINE / ADMIN</span></div>
+                    <div class="admin-window-content">
+                        <div class="admin-side-mark">❧</div>
+                        <div class="admin-lines"><b></b><b></b><b></b></div>
+                        <div class="admin-table"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    </div>
+                </div>
+                <span class="admin-leaf admin-leaf-one">✿</span><span class="admin-leaf admin-leaf-two">❧</span>
+            </div>
+            <div class="admin-copy">
+                <p class="eyebrow">For the people behind the plants</p>
+                <h2 id="admin-title">@Model.AdminTitle</h2>
+                <p>@Model.AdminDescription</p>
+                <a class="text-link" asp-controller="Auth" asp-action="UserLogin">Sign in to your workspace <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+
+        <section class="closing-cta" aria-labelledby="closing-title">
+            <span class="closing-spark" aria-hidden="true">✳</span>
+            <p class="eyebrow">A greener space starts with one small step</p>
+            <h2 id="closing-title">Ready to find your kind of green?</h2>
+            <p>Sign in to explore the LeafLine experience.</p>
+            <a class="button button-primary" asp-controller="Auth" asp-action="UserLogin">Enter LeafLine <span aria-hidden="true">→</span></a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-brand-block">
+            <a class="brand footer-brand" asp-controller="Auth" asp-action="UserLogin"><span class="brand-mark" aria-hidden="true">❧</span><span>@Model.BrandName</span></a>
+            <p>@Model.FooterDescription</p>
+        </div>
+        <div class="footer-links">
+            @foreach (var link in Model.FooterLinks)
+            {
+                    <a asp-controller="@link.Controller" asp-action="link.Action">@link.Label</a>
+            }
+        </div>
+        <div class="footer-bottom"><span>© 2026 @Model.BrandName</span><span>Grown with care <span class="footer-heart" aria-hidden="true">♥</span></span></div>
+    </footer>
 </div>
+</body>
+</html>

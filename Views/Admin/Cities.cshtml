@@ -1,0 +1,72 @@
+@model LeafLine.Models.AdminCitiesViewModel
+@{
+    ViewData["Title"] = "Delivery cities | LeafLine Admin";
+}
+
+<div class="container py-4" style="max-width: 800px">
+    <nav class="small mb-2"><a asp-controller="Admin" asp-action="Index">← Dashboard</a></nav>
+    <h1 class="h3 mb-1">Plant delivery cities</h1>
+    <p class="text-muted mb-4">Plants can only be delivered to open cities. Pots and supplies can go anywhere.</p>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    <form asp-controller="Admin" asp-action="AddCity" method="post" class="card card-body mb-4">
+        <label for="city-name" class="form-label">Add a city</label>
+        <div class="d-flex gap-2">
+            <input id="city-name" name="name" class="form-control" maxlength="100" required placeholder="City name" />
+            <button type="submit" class="btn btn-success">Add city</button>
+        </div>
+    </form>
+
+    @if (Model.Cities.Count == 0)
+    {
+        <div class="text-center border rounded p-5 bg-light">
+            <p class="text-muted mb-0">No delivery cities yet.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark align-middle mb-0">
+                <caption class="visually-hidden">Delivery cities</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">City</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var city in Model.Cities)
+                    {
+                        <tr>
+                            <td>@city.Name</td>
+                            <td>
+                                @if (city.IsActive)
+                                {
+                                    <span class="badge text-bg-success">Open for plants</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-secondary">Closed</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <form asp-controller="Admin" asp-action="ToggleCity" asp-route-id="@city.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">@(city.IsActive ? "Close" : "Open")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,94 @@
+@model LeafLine.Models.AdminOrderListViewModel
+@using LeafLine.Models.Database
+@{
+    ViewData["Title"] = "Orders | LeafLine Admin";
+    var statusOptions = LeafLine.Models.ShoppingViewModel.EnumOptions<OrderStatus>("All statuses");
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 mb-1">Orders</h1>
+            <p class="text-muted mb-0">@Model.Orders.Count @(Model.Orders.Count == 1 ? "order" : "orders")</p>
+        </div>
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">Dashboard</a>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <form method="get" asp-controller="Admin" asp-action="Orders" class="card card-body mb-4" aria-label="Filter orders">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-6">
+                <label asp-for="Filter.Search" class="form-label">Order number or recipient</label>
+                <input asp-for="Filter.Search" class="form-control" placeholder="e.g. LL-20261215-…" />
+                <span asp-validation-for="Filter.Search" class="text-danger small"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="Filter.Status" class="form-label"></label>
+                <select asp-for="Filter.Status" asp-items="statusOptions" class="form-select"></select>
+            </div>
+            <div class="col-12 col-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-success">Apply</button>
+                <a asp-controller="Admin" asp-action="Orders" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="text-center border rounded p-5 bg-light">
+            <p class="text-muted mb-0">No orders match these filters.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-dark align-middle mb-0">
+                <caption class="visually-hidden">Orders</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Order</th>
+                        <th scope="col">Placed</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col" class="text-end">Total</th>
+                        <th scope="col">Order status</th>
+                        <th scope="col">Payment</th>
+                        <th scope="col">Delivery</th>
+                        <th scope="col"><span class="visually-hidden">Open</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+                            <td>@order.OrderNumber</td>
+                            <td class="small">@order.CreatedAtUtc.ToString("d MMM yyyy")</td>
+                            <td class="small">@order.User.Email</td>
+                            <td class="text-end">@order.CurrencyCode @order.TotalAmount.ToString("N2")</td>
+                            <td>
+                                @if (order.Status == OrderStatus.NeedsReview)
+                                {
+                                    <span class="badge text-bg-warning">Needs review</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-secondary">@order.Status</span>
+                                }
+                            </td>
+                            <td><span class="small">@order.PaymentStatus</span></td>
+                            <td><span class="small">@(order.Delivery?.Status.ToString() ?? "—")</span></td>
+                            <td class="text-end">
+                                <a asp-controller="Admin" asp-action="OrderDetail" asp-route-id="@order.Id" class="btn btn-sm btn-outline-success">Manage</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

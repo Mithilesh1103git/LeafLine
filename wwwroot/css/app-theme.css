@@ -1,0 +1,200 @@
+/* LeafLine app theme: dark palette shared with the landing and sign-in pages. Loads after Bootstrap. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+:root {
+    --page: #17221b;
+    --surface: #202e24;
+    --surface-raised: #26372b;
+    --text: #f4f1e8;
+    --text-soft: #d4ddcf;
+    --muted: #aebaad;
+    --sage: #a8b89a;
+    --sage-hover: #bac9ad;
+    --sage-dark: #18231b;
+    --terracotta: #d18463;
+    --line: #3a4a3d;
+    --field: rgba(18, 29, 21, .7);
+    --error: #f2a38c;
+    --heading-font: 'Playfair Display', Georgia, serif;
+    --body-font: 'DM Sans', 'Segoe UI', sans-serif;
+}
+
+/* Bootstrap's dark theme, re-pointed at the LeafLine palette. */
+[data-bs-theme=dark] {
+    color-scheme: dark;
+    --bs-body-font-family: var(--body-font);
+    --bs-body-bg: var(--page);
+    --bs-body-color: var(--text);
+    --bs-emphasis-color: var(--text);
+    --bs-secondary-color: var(--muted);
+    --bs-secondary-bg: var(--surface);
+    --bs-tertiary-bg: var(--surface);
+    --bs-border-color: var(--line);
+    --bs-link-color: var(--sage);
+    --bs-link-hover-color: #d2dfc6;
+    --bs-card-bg: var(--surface);
+    --bs-card-border-color: var(--line);
+    --bs-card-cap-bg: var(--surface-raised);
+    --bs-form-control-bg: var(--field);
+    --bs-form-control-border-color: #495b4b;
+    --bs-focus-ring-color: rgba(168, 184, 154, .25);
+    --bs-success: var(--sage);
+    --bs-success-rgb: 168, 184, 154;
+    --bs-danger-text-emphasis: var(--error);
+    --bs-danger-bg-subtle: rgba(140, 63, 48, .14);
+}
+
+html, body {
+    background: var(--page);
+    color: var(--text);
+}
+
+body {
+    font-family: var(--body-font);
+}
+
+h1, h2, h3 {
+    font-family: var(--heading-font);
+    font-weight: 600;
+    letter-spacing: -.02em;
+}
+
+a {
+    color: var(--sage);
+}
+
+a:hover {
+    color: #d2dfc6;
+}
+
+/* Light-only Bootstrap helpers re-skinned for the dark theme. */
+.bg-light,
+.text-bg-light {
+    background-color: var(--surface) !important;
+    color: var(--text-soft) !important;
+}
+
+.bg-white {
+    background-color: var(--surface) !important;
+}
+
+.text-dark {
+    color: var(--text) !important;
+}
+
+.text-muted {
+    color: var(--muted) !important;
+}
+
+.form-control,
+.form-select {
+    background-color: var(--field);
+    border-color: #495b4b;
+    color: var(--text);
+}
+
+.form-control::placeholder {
+    color: #788779;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #18251b;
+    border-color: var(--sage);
+    color: var(--text);
+}
+
+.form-label {
+    color: var(--text-soft);
+    font-weight: 600;
+    font-size: .85rem;
+}
+
+.btn-success {
+    --bs-btn-bg: var(--sage);
+    --bs-btn-border-color: var(--sage);
+    --bs-btn-color: var(--sage-dark);
+    --bs-btn-hover-bg: var(--sage-hover);
+    --bs-btn-hover-border-color: var(--sage-hover);
+    --bs-btn-hover-color: var(--sage-dark);
+    --bs-btn-active-bg: var(--sage-hover);
+    --bs-btn-active-border-color: var(--sage-hover);
+    --bs-btn-active-color: var(--sage-dark);
+    font-weight: 600;
+}
+
+.btn-outline-success {
+    --bs-btn-color: var(--sage);
+    --bs-btn-border-color: var(--sage);
+    --bs-btn-hover-bg: var(--sage);
+    --bs-btn-hover-border-color: var(--sage);
+    --bs-btn-hover-color: var(--sage-dark);
+    --bs-btn-active-bg: var(--sage);
+    --bs-btn-active-border-color: var(--sage);
+    --bs-btn-active-color: var(--sage-dark);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--text-soft);
+    --bs-btn-border-color: #495b4b;
+    --bs-btn-hover-bg: var(--surface-raised);
+    --bs-btn-hover-border-color: #647766;
+    --bs-btn-hover-color: var(--text);
+}
+
+/* Top navigation */
+.leaf-navbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line) !important;
+    --bs-navbar-brand-color: var(--text);
+    --bs-navbar-brand-hover-color: var(--sage);
+    --bs-navbar-color: var(--text-soft);
+    --bs-navbar-hover-color: var(--sage);
+    --bs-navbar-active-color: var(--sage);
+}
+
+.leaf-navbar .navbar-brand {
+    font-family: var(--heading-font);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.leaf-navbar .navbar-brand::before {
+    content: '❧';
+    display: inline-block;
+    margin-right: .4rem;
+    color: var(--sage);
+    transform: rotate(-20deg);
+}
+
+.leaf-navbar .nav-link {
+    font-weight: 500;
+}
+
+/* Footer */
+.leaf-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--line) !important;
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.leaf-footer a {
+    color: var(--text-soft);
+}
+
+.leaf-footer a:hover {
+    color: var(--sage);
+}
+
+/* Visible focus for keyboard users */
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.nav-link:focus-visible,
+.navbar-brand:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(168, 184, 154, .45);
+    outline-offset: 2px;
+}

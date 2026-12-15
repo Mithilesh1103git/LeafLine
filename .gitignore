@@ -22,6 +22,8 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+# The course submission needs session logs, so the logs folder is tracked.
+!logs/
 
 # .NET Core
 project.lock.json

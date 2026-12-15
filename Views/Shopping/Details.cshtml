@@ -1,0 +1,130 @@
+@model LeafLine.Models.ProductDetailViewModel
+@using LeafLine.Models.Database
+@{
+    var p = Model.Product;
+    var isPlant = p.Type == ProductType.Plant;
+    var inStock = p.StockQuantity > 0;
+    var maxQuantity = Math.Min(p.StockQuantity, 99);
+}
+
+<div class="container py-4">
+    <nav aria-label="Breadcrumb" class="small mb-3">
+        <a asp-controller="Shopping" asp-action="Index">Shop</a> <span aria-hidden="true">/</span> <span class="text-muted">@p.Name</span>
+    </nav>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            @if (!string.IsNullOrWhiteSpace(p.ImageUrl))
+            {
+                <img src="@p.ImageUrl" alt="@p.Name" class="img-fluid rounded w-100" style="max-height:480px;object-fit:cover" />
+            }
+            else
+            {
+                <div class="rounded bg-light d-flex align-items-center justify-content-center text-muted w-100" style="height:360px">No image yet</div>
+            }
+        </div>
+
+        <div class="col-md-6">
+            <span class="badge text-bg-light border mb-2">@p.Type</span>
+            <h1 class="h2 mb-2">@p.Name</h1>
+            <div class="fs-4 fw-semibold mb-3">@p.CurrencyCode @p.Price.ToString("N2")</div>
+
+            <p class="mb-3">
+                @if (!inStock)
+                {
+                    <span class="text-danger">Out of stock</span>
+                }
+                else if (p.StockQuantity <= 5)
+                {
+                    <span class="text-warning-emphasis">Only @p.StockQuantity left</span>
+                }
+                else
+                {
+                    <span class="text-success">In stock</span>
+                }
+            </p>
+
+            @if (inStock)
+            {
+                <form asp-controller="Purchase" asp-action="AddToCart" method="post" class="d-flex flex-wrap gap-2 align-items-end mb-4">
+                    <input type="hidden" name="productId" value="@p.Id" />
+                    <div>
+                        <label for="quantity" class="form-label small mb-1">Quantity</label>
+                        <input id="quantity" type="number" name="quantity" value="1" min="1" max="@maxQuantity" class="form-control" style="width:6rem" />
+                    </div>
+                    <button type="submit" class="btn btn-success">Add to cart</button>
+                </form>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(p.Description))
+            {
+                <p class="text-muted">@p.Description</p>
+            }
+        </div>
+    </div>
+
+    @if (isPlant)
+    {
+        <section class="card card-body mt-4" aria-labelledby="care-title">
+            <h2 class="h5" id="care-title">Plant care</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Light need</dt>
+                <dd class="col-sm-9">@(p.LightRequirement?.ToString() ?? "Not listed")</dd>
+
+                <dt class="col-sm-3">Watering</dt>
+                <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(p.WateringGuidance) ? "Not listed" : p.WateringGuidance)</dd>
+
+                <dt class="col-sm-3">Pet safe</dt>
+                <dd class="col-sm-9">
+                    @if (p.IsPetSafe is bool petSafe)
+                    {
+                        @(petSafe ? "Yes" : "No, keep away from pets")
+                    }
+                    else
+                    {
+                        <span>Not listed</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-3">Grow it</dt>
+                <dd class="col-sm-9">@(p.GrowingEnvironment?.ToString() ?? "Not listed")</dd>
+
+                <dt class="col-sm-3">Size</dt>
+                <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(p.PlantSize) ? "Not listed" : p.PlantSize)</dd>
+            </dl>
+        </section>
+
+        <section class="card card-body mt-4" aria-labelledby="delivery-title">
+            <h2 class="h5" id="delivery-title">Delivery</h2>
+            <p class="mb-2">Plants are delivered only to these cities:</p>
+            @if (Model.SupportedCities.Count == 0)
+            {
+                <p class="text-muted mb-0">No plant delivery cities are open right now.</p>
+            }
+            else
+            {
+                <p class="mb-0">@string.Join(", ", Model.SupportedCities)</p>
+            }
+        </section>
+    }
+    else
+    {
+        <section class="card card-body mt-4" aria-labelledby="delivery-title">
+            <h2 class="h5" id="delivery-title">Delivery</h2>
+            <p class="mb-0">Pots and gardening supplies can be delivered anywhere.</p>
+        </section>
+    }
+
+    <div class="mt-4">
+        <a asp-controller="Shopping" asp-action="Index" class="btn btn-outline-secondary">← Back to the shop</a>
+    </div>
+</div>

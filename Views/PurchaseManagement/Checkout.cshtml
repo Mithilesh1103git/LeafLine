@@ -1,0 +1,106 @@
+﻿@model LeafLine.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout | LeafLine";
+}
+
+<div class="container py-4">
+    <nav aria-label="Shopping journey" class="small text-muted mb-3">
+        1 Cart <span aria-hidden="true">→</span> <span class="fw-semibold text-body">2 Checkout</span> <span aria-hidden="true">→</span> 3 Order <span aria-hidden="true">→</span> 4 Delivery
+    </nav>
+
+    <h1 class="h3 mb-4">Checkout</h1>
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form asp-controller="Purchase" asp-action="PlaceOrder" method="post" class="card card-body" aria-label="Delivery address">
+                <h2 class="h5">Delivery address</h2>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="RecipientName" class="form-label"></label>
+                        <input asp-for="RecipientName" class="form-control" autocomplete="name" />
+                        <span asp-validation-for="RecipientName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="AddressLine1" class="form-label"></label>
+                        <input asp-for="AddressLine1" class="form-control" autocomplete="address-line1" />
+                        <span asp-validation-for="AddressLine1" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="AddressLine2" class="form-label"></label>
+                        <input asp-for="AddressLine2" class="form-control" autocomplete="address-line2" />
+                        <span asp-validation-for="AddressLine2" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control" autocomplete="address-level2" />
+                        <span asp-validation-for="City" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PostalCode" class="form-label"></label>
+                        <input asp-for="PostalCode" class="form-control" autocomplete="postal-code" />
+                        <span asp-validation-for="PostalCode" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Country" class="form-label"></label>
+                        <input asp-for="Country" class="form-control" autocomplete="country-name" />
+                        <span asp-validation-for="Country" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <p class="small text-muted mt-3 mb-0">Payment is taken through PayPal Sandbox. This is a test environment, so no real money changes hands.</p>
+                <button type="submit" class="btn btn-success mt-3">Continue to payment</button>
+            </form>
+        </div>
+
+        <aside class="col-lg-5">
+            <div class="card card-body">
+                <h2 class="h5">Order summary</h2>
+                <ul class="list-unstyled mb-3">
+                    @foreach (var line in Model.Cart.Lines)
+                    {
+                        <li class="d-flex justify-content-between small py-1">
+                            <span>@line.Quantity × @line.Name</span>
+                            <span>@line.CurrencyCode @line.LineTotal.ToString("N2")</span>
+                        </li>
+                    }
+                </ul>
+                <div class="d-flex justify-content-between fw-semibold fs-5 border-top pt-2">
+                    <span>Total</span>
+                    <span>@Model.Cart.CurrencyCode @Model.Cart.Total.ToString("N2")</span>
+                </div>
+            </div>
+
+            <div class="card card-body mt-3">
+                <h2 class="h6">Plant delivery cities</h2>
+                @if (Model.Cart.ContainsPlants)
+                {
+                    <p class="small text-muted">Your cart has plants. They can only go to these cities:</p>
+                }
+                else
+                {
+                    <p class="small text-muted">Pots and supplies can go anywhere. Plants can only go to these cities:</p>
+                }
+                @if (Model.SupportedCities.Count == 0)
+                {
+                    <p class="small mb-0">No plant delivery cities are open right now.</p>
+                }
+                else
+                {
+                    <ul class="small mb-0">
+                        @foreach (var city in Model.SupportedCities)
+                        {
+                            <li>@city</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </aside>
+    </div>
+</div>

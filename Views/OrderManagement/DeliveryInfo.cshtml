@@ -1,0 +1,97 @@
+﻿@model LeafLine.Models.DeliveryInfoViewModel
+@using LeafLine.Models.Database
+@{
+    ViewData["Title"] = $"Delivery for {Model.Order.OrderNumber} | LeafLine";
+    var delivery = Model.Order.Delivery;
+    var steps = new[] { DeliveryStatus.Preparing, DeliveryStatus.Shipped, DeliveryStatus.OutForDelivery, DeliveryStatus.Delivered };
+    var currentIndex = delivery is null ? -1 : Array.IndexOf(steps, delivery.Status);
+    var ended = delivery is not null && (delivery.Status == DeliveryStatus.Failed || delivery.Status == DeliveryStatus.Cancelled);
+}
+
+<div class="container py-4">
+    <nav aria-label="Shopping journey" class="small text-muted mb-3">
+        1 Cart <span aria-hidden="true">→</span> 2 Checkout <span aria-hidden="true">→</span> 3 Order <span aria-hidden="true">→</span> <span class="fw-semibold text-body">4 Delivery</span>
+    </nav>
+
+    <h1 class="h3 mb-1">Delivery</h1>
+    <p class="text-muted mb-4">Order @Model.Order.OrderNumber</p>
+
+    @if (delivery is null)
+    {
+        <div class="alert alert-info" role="status">
+            Delivery starts once your payment is confirmed. Check back after checkout is complete.
+        </div>
+    }
+    else
+    {
+        if (ended)
+        {
+            <div class="alert alert-warning" role="status">
+                This delivery is <strong>@delivery.Status</strong>. @(delivery.Status == DeliveryStatus.Failed ? "Contact the store to arrange a new attempt." : "")
+            </div>
+        }
+
+        <div class="card card-body mb-4">
+            <ol class="list-unstyled d-flex flex-wrap gap-3 mb-0" aria-label="Delivery progress">
+                @for (var i = 0; i < steps.Length; i++)
+                {
+                    var reached = !ended && currentIndex >= i;
+                    <li class="flex-fill text-center">
+                        <div class="rounded-pill py-2 px-2 @(reached ? "text-bg-success" : "text-bg-secondary")" style="opacity:@(reached ? "1" : ".55")">
+                            @steps[i]
+                        </div>
+                        @if (steps[i] == delivery.Status)
+                        {
+                            <div class="small mt-1" aria-current="step">Current</div>
+                        }
+                    </li>
+                }
+            </ol>
+        </div>
+
+        <div class="card card-body mb-4">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Carrier</dt>
+                <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(delivery.Carrier) ? "Not yet assigned" : delivery.Carrier)</dd>
+
+                <dt class="col-sm-4">Tracking number</dt>
+                <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(delivery.TrackingNumber) ? "Not yet available" : delivery.TrackingNumber)</dd>
+
+                <dt class="col-sm-4">Shipped</dt>
+                <dd class="col-sm-8">@(delivery.ShippedAtUtc?.ToString("d MMM yyyy, HH:mm") ?? "Not yet")</dd>
+
+                <dt class="col-sm-4">Delivered</dt>
+                <dd class="col-sm-8">@(delivery.DeliveredAtUtc?.ToString("d MMM yyyy, HH:mm") ?? "Not yet")</dd>
+            </dl>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Updates</div>
+            @if (Model.History.Count == 0)
+            {
+                <div class="card-body text-muted small">No updates yet.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var change in Model.History)
+                    {
+                        <li class="list-group-item bg-transparent">
+                            <div class="fw-semibold">@change.ToStatus</div>
+                            <div class="small text-muted">@change.ChangedAtUtc.ToString("d MMM yyyy, HH:mm") UTC</div>
+                            @if (!string.IsNullOrWhiteSpace(change.Note))
+                            {
+                                <div class="small">@change.Note</div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <a asp-controller="Order" asp-action="OrderInfo" asp-route-id="@Model.Order.Id" class="btn btn-outline-secondary">Back to order</a>
+        <a asp-controller="Order" asp-action="ListOrders" class="btn btn-outline-secondary">My orders</a>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+﻿@model List<LeafLine.Models.Database.Order>
+@{
+    ViewData["Title"] = "My orders | LeafLine";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">My orders</h1>
+            <p class="text-muted mb-0">@Model.Count @(Model.Count == 1 ? "order" : "orders")</p>
+        </div>
+        <a asp-controller="Shopping" asp-action="Index" class="btn btn-outline-success">Continue shopping</a>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="text-center border rounded p-5 bg-light">
+            <h2 class="h5">No orders yet</h2>
+            <p class="text-muted mb-3">Orders you place will appear here.</p>
+            <a asp-controller="Shopping" asp-action="Index" class="btn btn-success">Browse the shop</a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 g-4">
+            @foreach (var order in Model)
+            {
+                <div class="col">
+                    <article class="card">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                <div>
+                                    <h2 class="h6 mb-1">@order.OrderNumber</h2>
+                                    <div class="small text-muted">Placed @order.CreatedAtUtc.ToString("d MMM yyyy")</div>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge text-bg-secondary">@order.Status</span>
+                                    <span class="badge @(order.PaymentStatus == LeafLine.Models.Database.PaymentStatus.Paid ? "text-bg-success" : "text-bg-warning")">Payment: @order.PaymentStatus</span>
+                                    @if (order.Delivery is not null)
+                                    {
+                                        <span class="badge text-bg-info">Delivery: @order.Delivery.Status</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="small text-muted mt-3">
+                                @order.Items.Count @(order.Items.Count == 1 ? "item" : "items") · Ships to @order.City
+                            </div>
+                            <div class="fw-semibold mt-1">@order.CurrencyCode @order.TotalAmount.ToString("N2")</div>
+                        </div>
+
+                        <div class="card-footer d-flex flex-wrap gap-2">
+                            <a asp-controller="Order" asp-action="OrderInfo" asp-route-id="@order.Id" class="btn btn-sm btn-outline-secondary">View order</a>
+                            <a asp-controller="Order" asp-action="DeliveryInfo" asp-route-id="@order.Id" class="btn btn-sm btn-success">Track delivery</a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</div>

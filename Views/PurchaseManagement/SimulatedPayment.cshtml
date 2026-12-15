@@ -1,0 +1,26 @@
+@model LeafLine.Models.Database.Order
+@{
+    ViewData["Title"] = "Sandbox payment | LeafLine";
+}
+
+<div class="container py-4" style="max-width: 640px">
+    <div class="alert alert-warning" role="note">
+        <strong>Demo payment.</strong> This page stands in for PayPal Sandbox. No real money is taken.
+    </div>
+
+    <div class="card card-body">
+        <h1 class="h4">Confirm your sandbox payment</h1>
+        <p class="text-muted mb-3">Order <span class="fw-semibold">@Model.OrderNumber</span></p>
+
+        <div class="d-flex justify-content-between fs-5 mb-4">
+            <span>Amount due</span>
+            <span>@Model.CurrencyCode @Model.TotalAmount.ToString("N2")</span>
+        </div>
+
+        <div class="d-grid gap-2">
+            <a asp-controller="Purchase" asp-action="PaymentReturn" asp-route-orderId="@Model.Id" asp-route-outcome="approved" class="btn btn-success">Approve payment</a>
+            <a asp-controller="Purchase" asp-action="PaymentReturn" asp-route-orderId="@Model.Id" asp-route-outcome="declined" class="btn btn-outline-danger">Simulate a declined payment</a>
+            <a asp-controller="Purchase" asp-action="PaymentReturn" asp-route-orderId="@Model.Id" asp-route-outcome="cancelled" class="btn btn-outline-secondary">Cancel and return to checkout</a>
+        </div>
+    </div>
+</div>

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using LeafLine.Models;
+using LeafLine.Data;
 
 namespace LeafLine.Controllers;
 
@@ -8,7 +9,7 @@ public class HomeController : Controller
 {
     public IActionResult Index()
     {
-        return View();
+        return View(MockData.GetLandingPage());
     }
 
     public IActionResult Privacy()
