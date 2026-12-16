@@ -57,3 +57,7 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# IDE files (Visual Studio and user-specific project settings)
+.vs/
+*.csproj.user
