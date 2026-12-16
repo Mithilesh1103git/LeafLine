@@ -1,0 +1,38 @@
+﻿services:
+
+  pgdb:
+    hostname: postgres
+    image: postgres:latest
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      POSTGRES_DB: "leafline_dev"
+    networks:
+      - leafline_network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - pgdb
+    environment:
+      # Inside the compose network the database host is the service name, pgdb.
+      ConnectionStrings__DefaultConnection: "Host=pgdb;Port=5432;Database=leafline_dev;Username=postgres;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      # PayPal Sandbox. Empty values keep the app running, and checkout then shows a payment-unavailable message.
+      PayPal__ClientId: "${PAYPAL_CLIENT_ID:-}"
+      PayPal__ClientSecret: "${PAYPAL_CLIENT_SECRET:-}"
+      # Optional startup seeding. Both admin values must be set together.
+      Seed__AdminEmail: "${SEED_ADMIN_EMAIL:-}"
+      Seed__AdminPassword: "${SEED_ADMIN_PASSWORD:-}"
+      Seed__DemoCustomerPassword: "${SEED_DEMO_CUSTOMER_PASSWORD:-}"
+    networks:
+      - leafline_network
+
+networks:
+  leafline_network:
+    driver: bridge

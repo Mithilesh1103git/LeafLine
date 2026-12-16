@@ -1,0 +1,11 @@
+# Keep the build context small and free of local build output, IDE files, and secrets.
+**/bin/
+**/obj/
+**/.vs/
+**/*.csproj.user
+.git/
+.env
+logs/
+compose.yml
+Dockerfile
+.dockerignore
