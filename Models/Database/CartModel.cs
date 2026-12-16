@@ -19,7 +19,9 @@ public class Cart
 
 public class CartItem
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // No initializer: a default key makes EF insert new items added through Cart.Items.
+    // A pre-assigned key makes EF treat the item as existing and issue an UPDATE that matches no row.
+    public Guid Id { get; set; }
 
     public Guid CartId { get; set; }
     public Cart Cart { get; set; } = null!;

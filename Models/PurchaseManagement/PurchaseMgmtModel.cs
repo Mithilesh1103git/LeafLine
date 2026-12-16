@@ -24,7 +24,7 @@ public sealed class CartViewModel
     public IReadOnlyList<CartLine> Lines { get; init; } = [];
 
     public decimal Total => Lines.Sum(l => l.LineTotal);
-    public string CurrencyCode => Lines.FirstOrDefault()?.CurrencyCode ?? "INR";
+    public string CurrencyCode => Lines.FirstOrDefault()?.CurrencyCode ?? "USD";
     public bool ContainsPlants => Lines.Any(l => l.Type == ProductType.Plant);
     public bool CanCheckout => Lines.Count > 0 && Lines.All(l => !l.IsBlocked);
 }

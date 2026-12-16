@@ -26,9 +26,12 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Home/Index";
 });
 
-// Cart, checkout, and order rules. Payments use the simulated provider until PayPal Sandbox is added.
+// Cart, checkout, and order rules.
 builder.Services.AddScoped<OrderService>();
-builder.Services.AddScoped<IPaymentProvider, SimulatedPaymentProvider>();
+
+// Payments use PayPal Sandbox. Credentials come from user secrets (PayPal:ClientId, PayPal:ClientSecret).
+builder.Services.Configure<PayPalOptions>(builder.Configuration.GetSection(PayPalOptions.SectionName));
+builder.Services.AddHttpClient<IPaymentProvider, PayPalPaymentProvider>();
 
 var app = builder.Build();
 

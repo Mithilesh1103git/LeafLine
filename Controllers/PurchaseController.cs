@@ -98,6 +98,11 @@ public class PurchaseController : Controller
         foreach (var error in OrderService.ValidateCheckout(cart, form.City, supportedCities))
             ModelState.AddModelError(string.Empty, error);
 
+        // Check payment settings before creating an order, so a missing setting does not leave a pending order behind.
+        if (!_payments.IsConfigured)
+            ModelState.AddModelError(string.Empty,
+                "Online payment is not available right now, so your order was not placed. Your cart is still saved. Please try again later.");
+
         if (!ModelState.IsValid)
         {
             form.Cart = cart;
@@ -108,7 +113,23 @@ public class PurchaseController : Controller
         var order = await _orders.CreatePendingOrderAsync(UserId, form, cart);
 
         var returnUrl = Url.Action(nameof(PaymentReturn), "Purchase", new { orderId = order.Id }, Request.Scheme)!;
-        var start = await _payments.StartAsync(order, returnUrl);
+
+        PaymentStart start;
+        try
+        {
+            start = await _payments.StartAsync(order, returnUrl);
+        }
+        catch (PaymentProviderException ex)
+        {
+            // Close the pending order so it is not left waiting for a payment that never started. The cart is kept.
+            await _orders.CompletePaymentAsync(order.Id, UserId, PaymentOutcome.Failed);
+
+            ModelState.AddModelError(string.Empty, $"{ex.Message} Your cart is still saved.");
+            form.Cart = cart;
+            form.SupportedCities = supportedCities;
+            return View(ViewFolder + "Checkout.cshtml", form);
+        }
+
         await _orders.AttachPaymentReferenceAsync(order.Id, start.ProviderReference);
 
         return Redirect(start.RedirectUrl);

@@ -211,7 +211,7 @@ Use decimal values for money. Snapshot product names/prices into order items so 
 - Journey: shopping → cart → checkout → payment → order info → delivery info. Order list is a separate history page.
 - Cart: persistent per shopper. Quantity limits and stock are checked on the server. Add-to-cart is on the shopping page.
 - Checkout: address form. Plants are restricted to active delivery cities. Pots and supplies can go anywhere. Six cities are seeded.
-- Payment: `IPaymentProvider` boundary. The demo uses a simulated provider (approve, decline, or cancel). The PayPal Sandbox implementation will replace it without changing the flow.
+- Payment: `IPaymentProvider` boundary. `PayPalPaymentProvider` (PayPal Sandbox) is registered. The server creates the PayPal order from the stored total, and the return handler captures it and checks the reference, amount, currency, and capture status before the order is marked paid. The simulated provider class remains in the code but is no longer registered.
 - Stock: reserved only after payment succeeds, using a conditional update that can't go below zero. A paid order with no stock goes to `NeedsReview` for an administrator.
 - Order info and delivery info pages. Delivery is reached from order info and from each card on the order list.
 - Admin: order list and detail. Status changes follow allowed transitions and are recorded in an audit history. Cancelling restores stock. Delivery status and tracking can be updated. Delivery cities can be added, opened, and closed.
@@ -220,6 +220,8 @@ Use decimal values for money. Snapshot product names/prices into order items so 
 
 **Known gaps:**
 
-- The simulated provider trusts the outcome in the return request. It is for demos only and must be replaced before real payments.
+- PayPal Sandbox is wired up but not yet verified end to end. Approve, cancel, and decline paths still need a test with sandbox credentials.
+- Currency: products and orders default to USD. PayPal Sandbox rejected INR with CURRENCY_NOT_SUPPORTED (HTTP 422). Existing INR products and orders in the database still need their currency and prices updated.
+- Each PayPal call fetches a new access token. Caching the token would reduce calls.
 - No product seed data yet, so there is nothing to add to the cart until products are added in the admin area.
 - Admin order actions depend on the order and delivery statuses being maintained separately. Delivered on the order does not update the delivery, and the reverse also holds.

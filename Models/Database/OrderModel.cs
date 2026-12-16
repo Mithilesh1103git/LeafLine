@@ -22,7 +22,7 @@ public class Order
     public decimal TotalAmount { get; set; }
 
     [Required, StringLength(3)]
-    public string CurrencyCode { get; set; } = "INR";
+    public string CurrencyCode { get; set; } = "USD";
 
     // Address snapshot, retained even if the shopper later changes their profile.
     [Required, StringLength(120)]
@@ -55,7 +55,8 @@ public class Order
 
 public class OrderItem
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    // No initializer: see CartItem.Id. Order items are added through Order.Items, so a pre-assigned key would make EF issue an UPDATE instead of an INSERT.
+    public Guid Id { get; set; }
 
     public Guid OrderId { get; set; }
     public Order Order { get; set; } = null!;

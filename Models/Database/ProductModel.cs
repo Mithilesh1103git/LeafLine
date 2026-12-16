@@ -19,7 +19,7 @@ public class Product
     public decimal Price { get; set; }
 
     [Required, StringLength(3)]
-    public string CurrencyCode { get; set; } = "INR";
+    public string CurrencyCode { get; set; } = "USD";
 
     [StringLength(1000)]
     public string? ImageUrl { get; set; }

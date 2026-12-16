@@ -81,9 +81,9 @@ public sealed class ProductFormModel : IValidatableObject
     public decimal Price { get; set; }
 
     [Required(ErrorMessage = "Enter a currency code.")]
-    [StringLength(3, MinimumLength = 3, ErrorMessage = "Currency must be a 3-letter code, such as INR.")]
+    [StringLength(3, MinimumLength = 3, ErrorMessage = "Currency must be a 3-letter code, such as USD.")]
     [Display(Name = "Currency")]
-    public string CurrencyCode { get; set; } = "INR";
+    public string CurrencyCode { get; set; } = "USD";
 
     [StringLength(1000, ErrorMessage = "Image URL must be 1000 characters or fewer.")]
     [Display(Name = "Image URL")]
