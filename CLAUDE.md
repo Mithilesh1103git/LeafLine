@@ -52,12 +52,12 @@ Set these with `dotnet user-secrets set "<key>" "<value>"`. Never commit values.
 
 ## Code layout
 
-- `Controllers/`: `HomeController`, `AuthController` (sign-in and sign-up), `ShoppingController` (public catalogue), `AdminController` (admin area). `OrderController` and `PurchaseController` are still placeholders.
-- `Models/Database/`: EF entities (`Product`, `Order`, `OrderItem`, `Delivery`, `ApplicationUser`) and `ApplicationDbContext`. `DbSeeder` is in `CreateApplicationUser.cs`.
-- `Models/AuthManagement/`, `Models/Shopping/`, `Models/Admin/`: view models for their areas.
-- `Models/OrderManagement/`, `Models/PurchaseManagement/`, `Views/OrderManagement/`: placeholders, not implemented.
-- `Views/Shared/_Layout.cshtml`: the main layout. `Views/Auth/`, `Views/Home/Index.cshtml`: standalone pages with their own HTML and palette.
-- `Data/MockData.cs`: landing-page content. It is not product data.
+- Controllers: HomeController, AuthController (sign-in and sign-up), ShoppingController (catalogue), AdminController (admin workflows), PurchaseController (cart, checkout, and payment return), and OrderController (order history and delivery tracking).
+- Services: OrderService contains cart, checkout, order, stock, payment-state, and delivery-status rules. Services/Payments/PaymentProvider.cs defines the payment boundary; SimulatedPaymentProvider is currently registered.
+- Models/Database: EF entities include Product, Order, OrderItem, Delivery, ApplicationUser, Cart, CartItem, DeliveryCity, and OrderStatusChange, with ApplicationDbContext. DbSeeder is in CreateApplicationUser.cs.
+- Models/AuthManagement, Models/Shopping, Models/Admin, Models/OrderManagement, and Models/PurchaseManagement contain area-specific view models.
+- Views/Shared/_Layout.cshtml is the main layout. Views/Auth and Views/Home/Index.cshtml are standalone pages with their own HTML and palette. Purchase and order views live in Views/PurchaseManagement and Views/OrderManagement.
+- Data/MockData.cs contains landing-page content; it is not product catalogue data.
 
 ## Conventions
 
@@ -72,17 +72,21 @@ Set these with `dotnet user-secrets set "<key>" "<value>"`. Never commit values.
 
 ## Known gaps and issues
 
-- Checkout, cart, PayPal Sandbox, order creation, delivery status, and delivery-city management are not built.
-- Stock is not decremented anywhere yet.
-- No catalogue seed data. The PRD requires at least 25 plants and 10 pots or supplies, and at least six delivery cities.
-- `AuthController.Login` writes the user's email to the console. Remove or mask it before production.
-- The "Forgot password?" link on the sign-in page points to a non-existent `Account` controller.
-- Email confirmation is not implemented. New accounts are created with `EmailConfirmed` unset.
-- `obj/` and `bin/` are currently tracked in git even though `.gitignore` lists them. Untrack them with `git rm -r --cached obj bin`. Confirm with the user before running it.
+- PayPal Sandbox is not integrated yet. The current SimulatedPaymentProvider trusts the outcome in the return query and is only a demo stand-in; do not treat it as a real payment provider.
+- No product catalogue seed data. The PRD requires at least 25 plants and 10 pots or supplies. Delivery cities are seeded at startup; verify the seed list against the PRD's minimum of six cities.
+- Cart, checkout, order creation, order history, delivery tracking, and admin order/delivery/city actions now exist in the working tree, but they still need end-to-end verification against the intended database.
+- AddToCartAsync currently raises an unhandled DbUpdateConcurrencyException at SaveChangesAsync. Identify the affected EF entity and failed SQL operation before changing the code.
+- AuthController.Login writes the user's email to the console. Remove or mask it before production.
+- The "Forgot password?" link on the sign-in page points to a non-existent Account controller.
+- Email confirmation is not implemented. New accounts are created with EmailConfirmed unset.
+- obj/ and bin/ are currently tracked in git even though .gitignore lists them. Untrack them with git rm -r --cached obj bin. Confirm with the user before running it.
 
 ## Working rules for this repo
 
 - Do not commit or push unless the user asks.
 - Do not put secrets, real passwords, or connection strings in code, config files, or logs.
-- When you change behaviour the PRD covers, update `PLAN.md`.
+- When you change behaviour the PRD covers, update PLAN.md.
 - Check the working tree before editing. The user may change files while you work.
+- Migrations are not applied automatically. Apply them only after the user confirms the target database.
+- For DbUpdateConcurrencyException, inspect the affected entity and failed SQL operation. Do not suppress the exception or retry blindly; preserve cart quantities and stock rules.
+- Before changing checkout or payment behavior, read the corresponding PRD business rules. Mark an order paid only after the payment provider's result is verified.

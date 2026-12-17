@@ -38,9 +38,23 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Order" asp-action="ListOrders">My orders</a>
                             </li>
+                        }
+                        @if (User.IsInRole(LeafLine.Models.AppRoles.Admin))
+                        {
                             <li class="nav-item">
-                                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="nav-link btn btn-link p-0 text-start">Sign out</button>
+                                <a class="nav-link" asp-area="" asp-controller="Admin" asp-action="Index">Admin</a>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav ms-auto">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0">
+                                    <button type="submit" class="nav-link border-0 bg-transparent">Sign out</button>
                                 </form>
                             </li>
                         }
@@ -53,15 +67,6 @@
                                 <a class="nav-link" asp-area="" asp-controller="Auth" asp-action="UserSignUp">Create account</a>
                             </li>
                         }
-                        @if (User.IsInRole(LeafLine.Models.AppRoles.Admin))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Admin" asp-action="Index">Admin</a>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
                     </ul>
                 </div>
             </div>
