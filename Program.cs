@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using LeafLine.Models.Database;
+using Microsoft.AspNetCore.Authentication;
 using LeafLine.Services;
 using LeafLine.Services.Payments;
 using Microsoft.AspNetCore.Identity;
@@ -35,6 +37,12 @@ builder.Services.AddHttpClient<IPaymentProvider, PayPalPaymentProvider>();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+}
+
 // Roles are always seeded so that sign-up can assign the Shopper role, and delivery cities are always present.
 await DbSeeder.SeedRolesAsync(app.Services);
 await DbSeeder.SeedDeliveryCitiesAsync(app.Services);
@@ -44,7 +52,9 @@ await DbSeeder.SeedDeliveryCitiesAsync(app.Services);
 var demoCustomerPassword = app.Configuration["Seed:DemoCustomerPassword"];
 if (!string.IsNullOrWhiteSpace(demoCustomerPassword))
 {
-    await DbSeeder.SeedUserAsync(app.Services, demoCustomerPassword);
+    // Seed:ResetDemoCustomerPassword=true applies Seed:DemoCustomerPassword to an existing demo account. Use it once, then remove it.
+    var resetDemoPassword = string.Equals(app.Configuration["Seed:ResetDemoCustomerPassword"], "true", StringComparison.OrdinalIgnoreCase);
+    await DbSeeder.SeedUserAsync(app.Services, demoCustomerPassword, resetDemoPassword);
 }
 
 // The store administrator is created only when both values are configured
@@ -53,7 +63,9 @@ var adminEmail = app.Configuration["Seed:AdminEmail"];
 var adminPassword = app.Configuration["Seed:AdminPassword"];
 if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
 {
-    await DbSeeder.SeedAdminAsync(app.Services, adminEmail, adminPassword);
+    // Seed:ResetAdminPassword=true applies Seed:AdminPassword to an existing admin account. Use it once, then remove it.
+    var resetAdminPassword = string.Equals(app.Configuration["Seed:ResetAdminPassword"], "true", StringComparison.OrdinalIgnoreCase);
+    await DbSeeder.SeedAdminAsync(app.Services, adminEmail, adminPassword, resetAdminPassword);
 }
 
 // Configure the HTTP request pipeline.
@@ -69,6 +81,46 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthentication();
+
+// A login cookie can outlive its user, for example after the database is rebuilt. Identity only re-checks
+// the security stamp every 30 minutes, so a stale cookie could still reach cart code and break the
+// Carts -> AspNetUsers foreign key. Check every signed-in request against the same database, and sign out
+// any cookie whose user no longer exists.
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var userManager = context.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = userId is null ? null : await userManager.FindByIdAsync(userId);
+
+        if (user is null)
+        {
+            await context.SignOutAsync();
+            context.User = new ClaimsPrincipal(new ClaimsIdentity());
+
+            // Static files and the sign-in pages themselves continue as an anonymous request.
+            var isStaticFile = Path.HasExtension(context.Request.Path.Value);
+            var isAuthPage = context.Request.Path.StartsWithSegments("/Auth", StringComparison.OrdinalIgnoreCase);
+
+            if (!isStaticFile && !isAuthPage)
+            {
+                // AJAX callers (cart.js) get 401 and send the shopper to sign-in themselves.
+                if (context.Request.Headers.ContainsKey("X-Requested-With"))
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return;
+                }
+
+                var returnUrl = Uri.EscapeDataString(context.Request.Path + context.Request.QueryString);
+                context.Response.Redirect($"/Auth/UserLogin?returnUrl={returnUrl}");
+                return;
+            }
+        }
+    }
+
+    await next();
+});
 
 app.UseAuthorization();
 

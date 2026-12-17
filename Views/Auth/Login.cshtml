@@ -1,8 +1,98 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model LeafLine.Models.LoginViewModel
 @{
     Layout = null;
+    ViewData["Title"] = "Sign in | LeafLine";
 }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#17221b" />
+    <meta name="description" content="Sign in to LeafLine to find plants, keep care details close, and follow your orders." />
+    <title>@ViewData["Title"]</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="~/css/auth/auth.css" />
+</head>
+<body>
+<main class="auth-page">
+    <a class="skip-link" href="#login-panel">Skip to sign in</a>
 
-<p>Login Failed. Please try again with correct Username and Password.</p>
+    <section class="auth-story" aria-label="Welcome to LeafLine">
+        <a class="brand" href="/" aria-label="LeafLine home">
+            <span class="brand-mark" aria-hidden="true">❧</span>
+            <span>LeafLine</span>
+        </a>
+
+        <div class="story-copy">
+            <p class="eyebrow">A little more nature, every day</p>
+            <h1>Your greener space starts here.</h1>
+            <p>Find plants that fit your home, understand what they need, and keep your orders together in one calm, simple place.</p>
+            <div class="story-points">
+                <div><span class="point-icon" aria-hidden="true">✳</span><span>Choose by light, pet safety, and space</span></div>
+                <div><span class="point-icon" aria-hidden="true">◌</span><span>Keep practical care details close</span></div>
+                <div><span class="point-icon" aria-hidden="true">↗</span><span>Follow your order from checkout to delivery</span></div>
+            </div>
+        </div>
+
+        <p class="story-caption"><span class="caption-rule"></span> Make room for something that grows.</p>
+    </section>
+
+    <section class="auth-panel" id="login-panel" aria-labelledby="login-title">
+        <div class="mobile-brand">
+            <a class="brand" href="/" aria-label="LeafLine home"><span class="brand-mark" aria-hidden="true">❧</span><span>LeafLine</span></a>
+        </div>
+
+        <div class="login-card">
+            <div class="login-heading">
+                <span class="login-kicker">Welcome back</span>
+                <h2 id="login-title">Sign in to LeafLine</h2>
+                <p>Your leafy corner is waiting for you.</p>
+            </div>
+
+            @using (Html.BeginForm(actionName: "Login", controllerName: "Auth",
+                                    FormMethod.Post, new { @class = "login-form" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(model => model.ReturnUrl)
+
+                @* Shows "Invalid email or password." and any field errors after a failed sign-in. *@
+                @Html.ValidationSummary(false, "", new { @class = "validation-summary-list", role = "alert", aria_live = "polite" })
+
+                <div class="form-field">
+                    @Html.LabelFor(model => model.Email)
+                    @Html.TextBoxFor(model => model.Email, new { @class = "form-input", type = "email", autocomplete = "username", placeholder = "you@example.com", autofocus = "autofocus", inputmode = "email", required = "required" })
+                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "field-error" })
+                </div>
+
+                <div class="form-field">
+                    <div class="field-heading">
+                        @Html.LabelFor(model => model.Password)
+                        <a class="quiet-link" href="@Url.Action("ForgotPassword", "Auth")">Forgot password?</a>
+                    </div>
+                    @Html.PasswordFor(model => model.Password, new { @class = "form-input", autocomplete = "current-password", placeholder = "Enter your password", required = "required" })
+                    @Html.ValidationMessageFor(model => model.Password, "", new { @class = "field-error" })
+                </div>
+
+                <label class="remember-row">
+                    @Html.CheckBoxFor(model => model.RememberMe)
+                    <span class="checkmark" aria-hidden="true"></span>
+                    <span>Remember me on this device</span>
+                </label>
+
+                <button class="submit-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+            }
+
+            <p class="signup-prompt">New to LeafLine? <a href="@Url.Action("UserSignUp", "Auth")">Create an account</a></p>
+            <div class="secure-note"><span aria-hidden="true">⌑</span><span>Your account and order details are kept private.</span></div>
+        </div>
+
+        <footer class="auth-footer">
+            <a href="/">← Back to LeafLine</a>
+            <span>© 2026 LeafLine</span>
+        </footer>
+    </section>
+</main>
+</body>
+</html>

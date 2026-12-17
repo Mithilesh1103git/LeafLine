@@ -11,6 +11,12 @@
       POSTGRES_DB: "leafline_dev"
     networks:
       - leafline_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   app:
     build:
@@ -19,7 +25,9 @@
     ports:
       - "8080:8080"
     depends_on:
-      - pgdb
+      pgdb:
+        condition: service_healthy
+    restart: always
     environment:
       # Inside the compose network the database host is the service name, pgdb.
       ConnectionStrings__DefaultConnection: "Host=pgdb;Port=5432;Database=leafline_dev;Username=postgres;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"

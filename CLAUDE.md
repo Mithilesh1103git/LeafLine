@@ -24,6 +24,16 @@ dotnet build
 dotnet run
 ```
 
+Open `LeafLine.sln` in Visual Studio. It contains both the web app and the test project.
+
+Tests live in `tests/LeafLine.Tests` (xUnit). They cover the order and delivery status rules, delivery-city eligibility, checkout validation, and the simulated payment outcomes. They don't need a database. Run them with:
+
+```
+dotnet test tests/LeafLine.Tests -p:UseAppHost=false -p:BaseOutputPath="$TEMP/leafline-tests-bin/"
+```
+
+The `BaseOutputPath` setting keeps the build away from the app's locked `bin` folder when the app is running. `LeafLine.csproj` excludes `tests\**` from compilation, so test code never ends up in the web app.
+
 - The database connection string is `ConnectionStrings:DefaultConnection`. It is not in the repo. Supply it with user secrets or an environment variable.
 - If a running `LeafLine` process holds `bin\Debug\net11.0\LeafLine.exe`, `dotnet build` fails with MSB3027/MSB3021. Do not kill the user's process. To check compilation, build to a temporary folder:
   ```

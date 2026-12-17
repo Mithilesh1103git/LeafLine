@@ -70,7 +70,7 @@ Status below reflects our design discussions and the build/database logs shared 
 
 ### Open issues found in this session
 
-- No seed data for products or delivery cities. The storefront is empty until seeding exists.
+- Catalogue seed file added at `Data/seed_catalogue.sql`: 25 plants, 5 pots, 5 supplies, and 6 delivery cities. Run it after `dotnet ef database update`. It has not been run against a database yet, and the pet-safety values need checking against the ASPCA list.
 - Checkout, cart, orders, delivery status, delivery-city management, and PayPal Sandbox are not built.
 - Sign-in logs the user's email to the console.
 - The "Forgot password?" link points to a non-existent `Account` controller.
@@ -217,6 +217,13 @@ Use decimal values for money. Snapshot product names/prices into order items so 
 - Admin: order list and detail. Status changes follow allowed transitions and are recorded in an audit history. Cancelling restores stock. Delivery status and tracking can be updated. Delivery cities can be added, opened, and closed.
 - Migration `AddCartCitiesAndStatusHistory` adds Carts, CartItems, DeliveryCities, and OrderStatusChanges, and a unique index on order numbers.
 - Verification: builds with 0 warnings and 0 errors. Not yet run against the database or in a browser.
+
+### 2026-12-17 (shopping flow fix)
+
+- Add to cart stays on the page the shopper was browsing (shop or product page), with a confirmation and a "View cart" button. The cart opens from the navbar when the shopper is ready.
+- The navbar Cart link shows the number of items in the cart.
+- Add to cart on the shop and product pages runs in the background (`wwwroot/js/cart.js`). The page does not reload, so the scroll position stays put. The product card and navbar count update in place. Without JavaScript, the form still works with a normal post.
+- Product cards and the product page show "In your cart: N" for signed-in shoppers.
 
 **Known gaps:**
 

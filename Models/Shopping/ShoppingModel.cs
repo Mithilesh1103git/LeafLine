@@ -57,12 +57,16 @@ public sealed class ProductDetailViewModel
 {
     public Product Product { get; init; } = null!;
     public IReadOnlyList<string> SupportedCities { get; init; } = [];
+    public int QuantityInCart { get; init; }
 }
 
 public sealed class ShoppingViewModel
 {
     public ShoppingFilter Filter { get; init; } = new();
     public IReadOnlyList<ProductCard> Products { get; init; } = [];
+
+    /// <summary>Quantity of each product already in the signed-in shopper's cart. Empty when no one is signed in.</summary>
+    public IReadOnlyDictionary<Guid, int> CartQuantities { get; init; } = new Dictionary<Guid, int>();
 
     /// <summary>Builds a select list whose first entry means "no filter".</summary>
     public static IEnumerable<SelectListItem> EnumOptions<T>(string anyLabel) where T : struct, Enum

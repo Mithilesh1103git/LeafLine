@@ -81,6 +81,9 @@ public sealed class OrderService
             return ServiceResult.Fail($"“{product.Name}” is out of stock.");
 
         var cart = await GetOrCreateCartAsync(userId);
+        if (cart is null)
+            return ServiceResult.Fail("Your sign-in has expired. Please sign in again.");
+
         var item = cart.Items.FirstOrDefault(i => i.ProductId == productId);
         var newQuantity = (item?.Quantity ?? 0) + quantity;
 
@@ -99,7 +102,9 @@ public sealed class OrderService
 
     public async Task<ServiceResult> UpdateQuantityAsync(string userId, Guid productId, int quantity)
     {
-        var item = await _db.CartItems.FirstOrDefaultAsync(i => i.Cart.UserId == userId && i.ProductId == productId);
+        // Include the cart: UpdatedAtUtc is written through item.Cart below, and that navigation is null unless loaded.
+        var item = await _db.CartItems.Include(i => i.Cart)
+            .FirstOrDefaultAsync(i => i.Cart.UserId == userId && i.ProductId == productId);
         if (item is null)
             return ServiceResult.Fail("That item is no longer in your cart.");
 
@@ -130,6 +135,19 @@ public sealed class OrderService
 
         return ServiceResult.Ok();
     }
+
+    /// <summary>How many of one product the shopper already has in their cart (0 if none).</summary>
+    public Task<int> GetCartQuantityAsync(string userId, Guid productId) =>
+        _db.CartItems.AsNoTracking()
+            .Where(i => i.Cart.UserId == userId && i.ProductId == productId)
+            .Select(i => i.Quantity)
+            .FirstOrDefaultAsync();
+
+    /// <summary>Total number of items in the shopper's cart, counting quantities.</summary>
+    public async Task<int> GetCartCountAsync(string userId) =>
+        await _db.CartItems.AsNoTracking()
+            .Where(i => i.Cart.UserId == userId)
+            .SumAsync(i => (int?)i.Quantity) ?? 0;
 
     // ---------- Checkout ----------
 
@@ -326,11 +344,18 @@ public sealed class OrderService
 
     // ---------- Helpers ----------
 
-    private async Task<Cart> GetOrCreateCartAsync(string userId)
+    /// <summary>
+    /// Returns the shopper's cart, creating it on first use. Returns null when the user does not exist,
+    /// which can happen with a stale login cookie. A cart is never created for a missing user.
+    /// </summary>
+    private async Task<Cart?> GetOrCreateCartAsync(string userId)
     {
         var cart = await _db.Carts.Include(c => c.Items).FirstOrDefaultAsync(c => c.UserId == userId);
         if (cart is not null)
             return cart;
+
+        if (!await _db.Users.AnyAsync(u => u.Id == userId))
+            return null;
 
         cart = new Cart { UserId = userId };
         _db.Carts.Add(cart);

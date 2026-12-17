@@ -1,4 +1,5 @@
-﻿using LeafLine.Models;
+﻿using System.Security.Claims;
+using LeafLine.Models;
 using LeafLine.Models.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -79,7 +80,12 @@ public class ShoppingController : Controller
                 p.WateringGuidance))
             .ToListAsync();
 
-        return View("Shopping", new ShoppingViewModel { Filter = filter, Products = products });
+        return View("Shopping", new ShoppingViewModel
+        {
+            Filter = filter,
+            Products = products,
+            CartQuantities = await CartQuantitiesAsync()
+        });
     }
 
     // Product page. Inactive products are not shown, so they return 404 like unknown ids.
@@ -96,7 +102,26 @@ public class ShoppingController : Controller
             .ToListAsync();
 
         ViewData["Title"] = $"{product.Name} | LeafLine";
-        return View(new ProductDetailViewModel { Product = product, SupportedCities = cities });
+        var quantities = await CartQuantitiesAsync();
+
+        return View(new ProductDetailViewModel
+        {
+            Product = product,
+            SupportedCities = cities,
+            QuantityInCart = quantities.GetValueOrDefault(product.Id)
+        });
+    }
+
+    // Quantities already in the signed-in shopper's cart, so product cards can show them. Anonymous visitors have no cart.
+    private async Task<Dictionary<Guid, int>> CartQuantitiesAsync()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (User.Identity?.IsAuthenticated != true || userId is null)
+            return new Dictionary<Guid, int>();
+
+        return await _db.CartItems.AsNoTracking()
+            .Where(i => i.Cart.UserId == userId)
+            .ToDictionaryAsync(i => i.ProductId, i => i.Quantity);
     }
 
     // Escapes LIKE wildcards so a search for "50%" matches literally. Npgsql's ILIKE uses backslash as the escape character.

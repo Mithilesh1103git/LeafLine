@@ -36,10 +36,32 @@ public class PurchaseController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddToCart(Guid productId, int quantity = 1)
+    public async Task<IActionResult> AddToCart(Guid productId, int quantity = 1, string? returnUrl = null)
     {
-        SetResult(await _orders.AddToCartAsync(UserId, productId, quantity), "Added to your cart.");
-        return RedirectToAction(nameof(Cart));
+        var result = await _orders.AddToCartAsync(UserId, productId, quantity);
+
+        // The shop and product pages call this in the background (cart.js) so the shopper keeps their scroll position.
+        if (IsJsonRequest())
+        {
+            return Json(new
+            {
+                success = result.Succeeded,
+                message = result.Succeeded
+                    ? "Added to your cart. Keep shopping, or open your cart when you are ready."
+                    : result.Error,
+                productId,
+                quantityInCart = await _orders.GetCartQuantityAsync(UserId, productId),
+                cartCount = await _orders.GetCartCountAsync(UserId)
+            });
+        }
+
+        SetResult(result, "Added to your cart. Keep shopping, or open your cart when you are ready to check out.");
+
+        // Stay on the page the shopper was browsing. The cart is opened from the navbar when they are finished.
+        if (Url.IsLocalUrl(returnUrl))
+            return LocalRedirect(returnUrl!);
+
+        return RedirectToAction("Index", "Shopping");
     }
 
     [HttpPost]
@@ -168,6 +190,9 @@ public class PurchaseController : Controller
         ViewData["Title"] = "Sandbox payment | LeafLine";
         return View(ViewFolder + "SimulatedPayment.cshtml", order);
     }
+
+    private bool IsJsonRequest() =>
+        Request.Headers.Accept.ToString().Contains("application/json", StringComparison.OrdinalIgnoreCase);
 
     private void SetResult(ServiceResult result, string successMessage)
     {

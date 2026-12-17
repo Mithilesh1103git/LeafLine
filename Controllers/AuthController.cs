@@ -16,9 +16,10 @@ public class AuthController : Controller
         _userManager = userManager;
     }
 
-    public IActionResult UserLogin()
+    // Accepts the page the shopper was sent from, so they return there after signing in.
+    public IActionResult UserLogin(string? returnUrl = null)
     {
-        return View();
+        return View("Login", new LoginViewModel { ReturnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : null });
     }
 
     [HttpPost]
@@ -26,7 +27,7 @@ public class AuthController : Controller
     public async Task<IActionResult> Login(LoginViewModel model)
     {
         if (!ModelState.IsValid)
-            return View(model);
+            return View("Login", model);
 
         // This assumes registration sets UserName to the email address.
         var result = await _signInManager.PasswordSignInAsync(
@@ -45,7 +46,12 @@ public class AuthController : Controller
         }
 
         ModelState.AddModelError("", "Invalid email or password.");
-        return View(model);
+        return View("Login", model);
+    }
+
+    public IActionResult ForgotPassword()
+    {
+        return View();
     }
 
     public IActionResult UserSignUp()

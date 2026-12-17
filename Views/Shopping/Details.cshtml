@@ -55,13 +55,18 @@
 
             @if (inStock)
             {
-                <form asp-controller="Purchase" asp-action="AddToCart" method="post" class="d-flex flex-wrap gap-2 align-items-end mb-4">
+                <form asp-controller="Purchase" asp-action="AddToCart" method="post" class="d-flex flex-wrap gap-2 align-items-end mb-4" data-cart-form>
                     <input type="hidden" name="productId" value="@p.Id" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
                     <div>
                         <label for="quantity" class="form-label small mb-1">Quantity</label>
                         <input id="quantity" type="number" name="quantity" value="1" min="1" max="@maxQuantity" class="form-control" style="width:6rem" />
                     </div>
                     <button type="submit" class="btn btn-success">Add to cart</button>
+                    <div class="w-100 small @(Model.QuantityInCart > 0 ? "text-success" : "d-none")" data-cart-line data-product-id="@p.Id">
+                        In your cart: <span data-cart-qty>@Model.QuantityInCart</span>
+                    </div>
+                    <div class="w-100 small" aria-live="polite" data-cart-status></div>
                 </form>
             }
 

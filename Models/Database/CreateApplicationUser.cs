@@ -1,12 +1,9 @@
 ﻿using LeafLine.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace LeafLine.Models.Database;
-
-public class CreateApplicationUser
-{
-}
 
 public class DbSeeder
 {
@@ -32,7 +29,7 @@ public class DbSeeder
         }
     }
 
-    public static async Task SeedUserAsync(IServiceProvider services, string password)
+    public static async Task SeedUserAsync(IServiceProvider services, string password, bool resetPassword)
     {
         if (string.IsNullOrWhiteSpace(password))
             throw new ArgumentException("A demo customer password must be supplied.", nameof(password));
@@ -68,14 +65,38 @@ public class DbSeeder
             }
 
             await AddToRoleOrThrowAsync(userManager, user, AppRoles.Shopper);
+            return;
+        }
+
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<DbSeeder>>();
+
+        if (resetPassword)
+        {
+            var token = await userManager.GeneratePasswordResetTokenAsync(existingUser);
+            var reset = await userManager.ResetPasswordAsync(existingUser, token, password);
+
+            if (!reset.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join("; ", reset.Errors.Select(error => error.Description)));
+            }
+
+            logger.LogWarning("Demo customer password for {Email} was set from Seed:DemoCustomerPassword. Remove Seed:ResetDemoCustomerPassword now.", email);
+        }
+        else if (!await userManager.CheckPasswordAsync(existingUser, password))
+        {
+            logger.LogWarning(
+                "Demo customer {Email} already exists with a different password, so Seed:DemoCustomerPassword was not applied. " +
+                "To apply it, set Seed:ResetDemoCustomerPassword to true, start the app once, then remove that setting.", email);
         }
     }
 
     /// <summary>
     /// Creates the store administrator from configuration and grants the Admin role.
-    /// The password is only used when the account is first created.
+    /// The password is used when the account is first created. For an existing account it is applied only when
+    /// resetPassword is true (Seed:ResetAdminPassword); otherwise a mismatch is logged so the cause is visible.
     /// </summary>
-    public static async Task SeedAdminAsync(IServiceProvider services, string email, string password)
+    public static async Task SeedAdminAsync(IServiceProvider services, string email, string password, bool resetPassword)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             throw new ArgumentException("An admin email and password must be supplied.");
@@ -83,8 +104,29 @@ public class DbSeeder
         using var scope = services.CreateScope();
 
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<DbSeeder>>();
 
         var admin = await userManager.FindByEmailAsync(email);
+
+        if (admin is not null && resetPassword)
+        {
+            var token = await userManager.GeneratePasswordResetTokenAsync(admin);
+            var reset = await userManager.ResetPasswordAsync(admin, token, password);
+
+            if (!reset.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    string.Join("; ", reset.Errors.Select(error => error.Description)));
+            }
+
+            logger.LogWarning("Admin password for {Email} was set from Seed:AdminPassword. Remove Seed:ResetAdminPassword now.", email);
+        }
+        else if (admin is not null && !await userManager.CheckPasswordAsync(admin, password))
+        {
+            logger.LogWarning(
+                "Admin account {Email} already exists with a different password, so Seed:AdminPassword was not applied. " +
+                "To apply it, set Seed:ResetAdminPassword to true, start the app once, then remove that setting.", email);
+        }
 
         if (admin is null)
         {
