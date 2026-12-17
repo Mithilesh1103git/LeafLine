@@ -1,0 +1,43 @@
+@model LeafLine.Models.Database.StoreContact?
+@{
+    var email = Model?.SupportEmail;
+    var phone = Model?.SupportPhone;
+    var telHref = phone is null ? null : "tel:" + new string(phone.Where(c => char.IsDigit(c) || c == '+').ToArray());
+}
+
+<div class="container py-4" style="max-width: 760px">
+    <p class="small text-uppercase mb-1" style="letter-spacing:.12em;color:var(--sage)">Get in touch</p>
+    <h1 class="h2 mb-2">Contact us</h1>
+    <p class="text-muted mb-4">Questions about a plant, an order, or a delivery? Reach the LeafLine support team using the details below.</p>
+
+    @if (Model is null)
+    {
+        <div class="alert alert-warning" role="status">Contact details are not available right now. Please try again later.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-md-6">
+                <section class="card card-body h-100" aria-labelledby="email-heading">
+                    <h2 class="h6 text-uppercase mb-2" id="email-heading" style="letter-spacing:.08em;color:var(--sage)">
+                        <span aria-hidden="true">✉️</span> Email support
+                    </h2>
+                    <p class="mb-3">Send us a message and we will reply as soon as we can.</p>
+                    <a class="fw-semibold" href="mailto:@email">@email</a>
+                </section>
+            </div>
+
+            <div class="col-md-6">
+                <section class="card card-body h-100" aria-labelledby="phone-heading">
+                    <h2 class="h6 text-uppercase mb-2" id="phone-heading" style="letter-spacing:.08em;color:var(--sage)">
+                        <span aria-hidden="true">📞</span> Phone support
+                    </h2>
+                    <p class="mb-3">Call us for help with an order or delivery.</p>
+                    <a class="fw-semibold" href="@telHref">@phone</a>
+                </section>
+            </div>
+        </div>
+
+        <p class="small text-muted mt-4 mb-0">Last updated @Model.UpdatedAtUtc.ToString("d MMM yyyy") UTC.</p>
+    }
+</div>

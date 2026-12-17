@@ -37,6 +37,21 @@ public sealed class AdminOrderDetailViewModel
     public IReadOnlyList<OrderStatusChange> History { get; init; } = [];
 }
 
+/// <summary>The support contact details the admin can change. Shown on the public Contact Us page.</summary>
+public sealed class AdminContactViewModel
+{
+    [Required(ErrorMessage = "Enter a support email address.")]
+    [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+    [StringLength(200, ErrorMessage = "Email must be 200 characters or fewer.")]
+    [Display(Name = "Support email")]
+    public string SupportEmail { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Enter a support phone number.")]
+    [RegularExpression(@"^\+?[0-9 ()\-]{7,20}$", ErrorMessage = "Enter a phone number with 7 to 20 digits. You can use +, spaces, brackets, and dashes.")]
+    [Display(Name = "Support phone")]
+    public string SupportPhone { get; set; } = string.Empty;
+}
+
 public sealed class AdminCitiesViewModel
 {
     public IReadOnlyList<DeliveryCity> Cities { get; init; } = [];

@@ -216,6 +216,46 @@ public class AdminController : Controller
         return RedirectToAction(nameof(OrderDetail), new { id });
     }
 
+    // ---------- Contact Us details ----------
+
+    public async Task<IActionResult> Contact()
+    {
+        ViewData["Title"] = "Contact details | LeafLine Admin";
+
+        var current = await _db.StoreContacts.AsNoTracking().FirstOrDefaultAsync(c => c.Id == StoreContact.SingletonId);
+        return View(new AdminContactViewModel
+        {
+            SupportEmail = current?.SupportEmail ?? string.Empty,
+            SupportPhone = current?.SupportPhone ?? string.Empty
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Contact(AdminContactViewModel model)
+    {
+        ViewData["Title"] = "Contact details | LeafLine Admin";
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var contact = await _db.StoreContacts.FirstOrDefaultAsync(c => c.Id == StoreContact.SingletonId);
+        if (contact is null)
+        {
+            contact = new StoreContact { Id = StoreContact.SingletonId };
+            _db.StoreContacts.Add(contact);
+        }
+
+        contact.SupportEmail = model.SupportEmail.Trim();
+        contact.SupportPhone = model.SupportPhone.Trim();
+        contact.UpdatedAtUtc = DateTimeOffset.UtcNow;
+        contact.UpdatedByUserId = AdminUserId;
+        await _db.SaveChangesAsync();
+
+        TempData["Success"] = "Contact details updated. The Contact Us page now shows the new details.";
+        return RedirectToAction(nameof(Contact));
+    }
+
     // ---------- Delivery cities ----------
 
     public async Task<IActionResult> Cities()

@@ -63,7 +63,7 @@
                         <input id="quantity" type="number" name="quantity" value="1" min="1" max="@maxQuantity" class="form-control" style="width:6rem" />
                     </div>
                     <button type="submit" class="btn btn-success">Add to cart</button>
-                    <div class="w-100 small @(Model.QuantityInCart > 0 ? "text-success" : "d-none")" data-cart-line data-product-id="@p.Id">
+                    <div class="cart-note w-100 mt-2 @(Model.QuantityInCart > 0 ? "" : "d-none")" data-cart-line data-product-id="@p.Id">
                         In your cart: <span data-cart-qty>@Model.QuantityInCart</span>
                     </div>
                     <div class="w-100 small" aria-live="polite" data-cart-status></div>

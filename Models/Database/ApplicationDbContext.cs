@@ -16,6 +16,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<DeliveryCity> DeliveryCities => Set<DeliveryCity>();
     public DbSet<OrderStatusChange> OrderStatusChanges => Set<OrderStatusChange>();
+    public DbSet<StoreContact> StoreContacts => Set<StoreContact>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

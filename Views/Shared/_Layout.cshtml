@@ -14,48 +14,24 @@
 <body>
     <a class="visually-hidden-focusable position-absolute p-2 m-2 rounded btn btn-success" href="#main-content" style="z-index:10">Skip to content</a>
 
-    <header>
+    <!-- The header is the element that sticks. A sticky element can only move within its parent, so the navbar stays inside it. -->
+    <header class="sticky-top">
         <nav class="navbar navbar-expand-sm navbar-dark leaf-navbar mb-3" aria-label="Main navigation">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">LeafLine</a>
+                <a class="navbar-brand" asp-area="" asp-controller="Shopping" asp-action="Index" aria-label="LeafLine home">LeafLine</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Shopping" asp-action="Index">Shop</a>
-                        </li>
+                    <ul class="navbar-nav ms-auto align-items-center gap-4 pe-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Purchase" asp-action="Cart">Cart @await Component.InvokeAsync("CartBadge")</a>
+                                <a class="nav-link cart-link" asp-area="" asp-controller="Purchase" asp-action="Cart"><span class="cart-link-icon" aria-hidden="true">🛒</span><span>Cart</span> @await Component.InvokeAsync("CartBadge")</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Order" asp-action="ListOrders">My orders</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(LeafLine.Models.AppRoles.Admin))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Admin" asp-action="Index">Admin</a>
-                            </li>
-                        }
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    <ul class="navbar-nav ms-auto">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0">
-                                    <button type="submit" class="nav-link border-0 bg-transparent">Sign out</button>
-                                </form>
+                                @await Component.InvokeAsync("ProfileMenu")
                             </li>
                         }
                         else
@@ -86,7 +62,6 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-    <script src="~/js/cart.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/cart.js" asp-append-version="true"></script>    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

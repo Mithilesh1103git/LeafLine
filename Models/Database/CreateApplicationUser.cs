@@ -155,6 +155,25 @@ public class DbSeeder
             await AddToRoleOrThrowAsync(userManager, admin, AppRoles.Admin);
     }
 
+    /// <summary>Creates the Contact Us details with the default support contacts if they do not exist yet.</summary>
+    public static async Task SeedStoreContactAsync(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        if (await db.StoreContacts.AnyAsync(c => c.Id == StoreContact.SingletonId))
+            return;
+
+        db.StoreContacts.Add(new StoreContact
+        {
+            Id = StoreContact.SingletonId,
+            SupportEmail = "mithileshnakade@gmail.com",
+            SupportPhone = "1231231231"
+        });
+        await db.SaveChangesAsync();
+    }
+
     /// <summary>Adds the PRD's starting delivery cities. Existing cities are left unchanged.</summary>
     public static async Task SeedDeliveryCitiesAsync(IServiceProvider services)
     {

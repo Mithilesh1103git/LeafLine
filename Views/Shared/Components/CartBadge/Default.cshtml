@@ -1,2 +1,2 @@
 @model int
-<span class="badge rounded-pill text-bg-success ms-1 @(Model > 0 ? "" : "d-none")" aria-label="@Model items in your cart" data-cart-count>@Model</span>
+<span class="cart-count-badge @(Model > 0 ? "" : "d-none")" aria-label="@Model items in your cart" data-cart-count>@Model</span>

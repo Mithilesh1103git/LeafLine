@@ -172,6 +172,171 @@ a:hover {
     font-weight: 500;
 }
 
+/* Profile circle and its dropdown */
+.profile-toggle {
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    line-height: 0;
+}
+
+.profile-avatar {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--sage);
+    color: var(--sage-dark);
+    border: 2px solid var(--line);
+    font-weight: 700;
+    font-size: .85rem;
+    letter-spacing: .02em;
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.profile-toggle:hover .profile-avatar,
+.profile-toggle:focus-visible .profile-avatar {
+    border-color: var(--sage);
+    transform: scale(1.05);
+}
+
+.dropdown-toggle-no-caret::after {
+    display: none;
+}
+
+/* The menu hangs from the bottom edge of the navbar (the navbar is the positioning parent), not from the circle. */
+.leaf-navbar .profile-dropdown {
+    position: static;
+}
+
+.leaf-navbar .profile-menu {
+    top: 100%;
+    right: .75rem;
+    left: auto;
+    margin-top: .75rem;
+}
+
+.profile-menu {
+    min-width: 13rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: .4rem 0;
+}
+
+/* The signed-in name: a separate block with its own font and colour, so it does not read as a menu option. */
+.profile-menu .profile-identity {
+    padding: .6rem 1rem .75rem;
+    margin-bottom: .35rem;
+    border-bottom: 1px solid var(--line);
+    cursor: default;
+}
+
+.profile-identity-label {
+    display: block;
+    color: var(--muted);
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.profile-identity-name {
+    display: block;
+    margin-top: .15rem;
+    color: var(--sage);
+    font-family: var(--heading-font);
+    font-size: 1.1rem;
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+
+.profile-menu .dropdown-item {
+    color: var(--text-soft);
+    cursor: pointer;
+}
+
+/* Cart count circle in the navbar. Terracotta gives it a clear accent that stands apart from the sage text. */
+.cart-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding: 0 .3rem;
+    margin-left: .4rem;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: #1d140f;
+    font-size: .72rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* "In your cart" note on product cards and the product page: a terracotta-tinted pill. */
+.cart-note {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .7rem;
+    border-radius: 999px;
+    background: rgba(209, 132, 99, .16);
+    border: 1px solid rgba(209, 132, 99, .6);
+    color: #f1c6b2;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.cart-note strong,
+.cart-note [data-cart-qty] {
+    color: #ffffff;
+}
+
+/* Emoji icons in front of menu items. A fixed width keeps the labels lined up, with room before the text. */
+.menu-icon {
+    display: inline-block;
+    width: 1.9rem;
+    text-align: center;
+    margin-right: .6rem;
+}
+
+/* Cart as one box in the navbar: icon, label, and count inside a single bordered rectangle. */
+.leaf-navbar .navbar-nav .cart-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .35rem .85rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-raised);
+    color: var(--text-soft);
+    transition: border-color .2s ease, color .2s ease;
+}
+
+.leaf-navbar .navbar-nav .cart-link:hover,
+.leaf-navbar .navbar-nav .cart-link:focus-visible {
+    border-color: var(--sage);
+    color: var(--sage);
+}
+
+.cart-link-icon {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.cart-link .cart-count-badge {
+    margin-left: 0;
+}
+
+.profile-menu .dropdown-item:hover,
+.profile-menu .dropdown-item:focus {
+    background: var(--surface-raised);
+    color: var(--sage);
+}
+
 /* Footer */
 .leaf-footer {
     background: var(--surface);

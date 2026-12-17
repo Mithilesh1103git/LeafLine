@@ -154,7 +154,7 @@
                             </div>
 
                             @{ var inCart = Model.CartQuantities.GetValueOrDefault(product.Id); }
-                            <div class="small text-success mb-2 @(inCart > 0 ? "" : "d-none")" data-cart-line data-product-id="@product.Id">
+                            <div class="cart-note mt-3 mb-2 @(inCart > 0 ? "" : "d-none")" data-cart-line data-product-id="@product.Id">
                                 In your cart: <span data-cart-qty>@inCart</span>
                             </div>
 

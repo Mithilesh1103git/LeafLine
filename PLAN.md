@@ -70,7 +70,7 @@ Status below reflects our design discussions and the build/database logs shared 
 
 ### Open issues found in this session
 
-- Catalogue seed file added at `Data/seed_catalogue.sql`: 25 plants, 5 pots, 5 supplies, and 6 delivery cities. Run it after `dotnet ef database update`. It has not been run against a database yet, and the pet-safety values need checking against the ASPCA list.
+- Catalogue seed is in `Data/CatalogueSeeder.cs` (converted from the old SQL file). It runs at startup after migrations and adds only missing products: 25 plants, 5 pots, 5 supplies. Delivery cities are seeded by `DbSeeder`. Not yet run against a database, and the pet-safety values need checking against the ASPCA list.
 - Checkout, cart, orders, delivery status, delivery-city management, and PayPal Sandbox are not built.
 - Sign-in logs the user's email to the console.
 - The "Forgot password?" link points to a non-existent `Account` controller.

@@ -1,0 +1,36 @@
+@model LeafLine.ViewComponents.ProfileMenuModel
+
+<div class="dropdown profile-dropdown">
+    <button class="profile-toggle dropdown-toggle-no-caret" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+            aria-label="Account menu for @Model.DisplayName" title="@Model.DisplayName">
+        <span class="profile-avatar" aria-hidden="true">@Model.Initials</span>
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end profile-menu">
+        <li class="profile-identity">
+            <span class="profile-identity-label">Signed in as</span>
+            <span class="profile-identity-name">@Model.DisplayName</span>
+        </li>
+        <li>
+            <a class="dropdown-item" asp-controller="Order" asp-action="ListOrders"><span class="menu-icon" aria-hidden="true">📦</span>My orders</a>
+        </li>
+        @if (Model.IsAdmin)
+        {
+            <li>
+                <a class="dropdown-item" asp-controller="Admin" asp-action="Index"><span class="menu-icon" aria-hidden="true">🛠️</span>Admin</a>
+            </li>
+        }
+        <li>
+            <a class="dropdown-item" asp-controller="Home" asp-action="Privacy"><span class="menu-icon" aria-hidden="true">🔒</span>Privacy</a>
+        </li>
+        <li>
+            <a class="dropdown-item" asp-controller="Contact" asp-action="Index"><span class="menu-icon" aria-hidden="true">📞</span>Contact Us</a>
+        </li>
+        <li><hr class="dropdown-divider" /></li>
+        <li>
+            <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0">
+                <button type="submit" class="dropdown-item"><span class="menu-icon" aria-hidden="true">🚪</span>Sign out</button>
+            </form>
+        </li>
+    </ul>
+</div>

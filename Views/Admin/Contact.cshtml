@@ -1,0 +1,33 @@
+@model LeafLine.Models.AdminContactViewModel
+@{
+    ViewData["Title"] = "Contact details | LeafLine Admin";
+}
+
+<div class="container py-4" style="max-width: 640px">
+    <nav class="small mb-2"><a asp-controller="Admin" asp-action="Index">← Dashboard</a></nav>
+    <h1 class="h3 mb-1">Contact details</h1>
+    <p class="text-muted mb-4">These details appear on the Contact Us page for shoppers.</p>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+    <form asp-controller="Admin" asp-action="Contact" method="post" class="card card-body">
+        <div class="mb-3">
+            <label asp-for="SupportEmail" class="form-label"></label>
+            <input asp-for="SupportEmail" type="email" class="form-control" required />
+            <span asp-validation-for="SupportEmail" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="SupportPhone" class="form-label"></label>
+            <input asp-for="SupportPhone" type="tel" class="form-control" required />
+            <span asp-validation-for="SupportPhone" class="text-danger small"></span>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-success">Save contact details</button>
+        </div>
+    </form>
+</div>

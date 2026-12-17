@@ -46,6 +46,7 @@ using (var scope = app.Services.CreateScope())
 // Roles are always seeded so that sign-up can assign the Shopper role, and delivery cities are always present.
 await DbSeeder.SeedRolesAsync(app.Services);
 await DbSeeder.SeedDeliveryCitiesAsync(app.Services);
+await DbSeeder.SeedStoreContactAsync(app.Services);
 
 // Demo customer is only seeded when a password is supplied via configuration
 // (e.g. `dotnet user-secrets set "Seed:DemoCustomerPassword" "..."`). No default password is shipped.
@@ -67,6 +68,9 @@ if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPa
     var resetAdminPassword = string.Equals(app.Configuration["Seed:ResetAdminPassword"], "true", StringComparison.OrdinalIgnoreCase);
     await DbSeeder.SeedAdminAsync(app.Services, adminEmail, adminPassword, resetAdminPassword);
 }
+
+// Sample catalogue (25 plants, 10 pots and supplies). Runs after migrations and adds only products that are missing.
+await LeafLine.Data.CatalogueSeeder.SeedProductsAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
