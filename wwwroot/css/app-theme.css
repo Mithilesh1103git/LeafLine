@@ -363,3 +363,172 @@ a:focus-visible {
     outline: 3px solid rgba(168, 184, 154, .45);
     outline-offset: 2px;
 }
+
+/* ---------- Shopper guide ---------- */
+.guide-step-head {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.guide-num {
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--sage);
+    color: var(--sage-dark);
+    font-weight: 700;
+    flex: 0 0 2rem;
+}
+
+.guide-mock {
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: .9rem;
+    background: var(--page);
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.mock-nav {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .5rem .75rem;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+
+.mock-brand { font-family: var(--heading-font); font-weight: 700; color: var(--text); }
+.mock-spacer { flex: 1; }
+.mock-cart {
+    padding: .2rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface-raised);
+    font-size: .85rem;
+}
+.mock-count {
+    display: inline-block;
+    min-width: 1.1rem;
+    padding: 0 .25rem;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: #1d140f;
+    font-size: .7rem;
+    font-weight: 700;
+    text-align: center;
+}
+.mock-avatar {
+    width: 2rem;
+    height: 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--sage);
+    color: var(--sage-dark);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.mock-filters { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.mock-field {
+    padding: .3rem .6rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--field);
+    font-size: .8rem;
+    color: var(--muted);
+}
+.mock-btn {
+    display: inline-block;
+    padding: .35rem .8rem;
+    border-radius: 6px;
+    background: var(--sage);
+    color: var(--sage-dark);
+    font-size: .8rem;
+    font-weight: 600;
+}
+.mock-card {
+    display: flex;
+    gap: .9rem;
+    align-items: center;
+    padding: .6rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+.mock-photo {
+    width: 4.5rem;
+    height: 4.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--surface-raised);
+    font-size: 1.8rem;
+}
+.mock-body { display: flex; flex-direction: column; gap: .3rem; align-items: flex-start; }
+.mock-type {
+    font-size: .7rem;
+    padding: .05rem .45rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+}
+.mock-title { font-weight: 600; color: var(--text); }
+.mock-line, .mock-note { font-size: .8rem; color: var(--muted); }
+.mock-note {
+    padding: .15rem .55rem;
+    border-radius: 999px;
+    background: rgba(209, 132, 99, .16);
+    border: 1px solid rgba(209, 132, 99, .6);
+    color: #f1c6b2;
+}
+.mock-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: .6rem .75rem;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+.mock-menu {
+    width: min(260px, 100%);
+    display: flex;
+    flex-direction: column;
+    padding: .4rem 0;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    margin-left: auto;
+}
+.mock-menu-name {
+    padding: .5rem .9rem;
+    margin-bottom: .3rem;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--heading-font);
+    font-style: italic;
+    color: var(--sage);
+}
+.mock-menu-item {
+    padding: .35rem .9rem;
+    font-size: .85rem;
+    color: var(--text-soft);
+}
+
+/* Highlighted item in a picture: the thing the reader should press. */
+.mock-hl {
+    outline: 2px solid var(--terracotta);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(209, 132, 99, .18);
+}

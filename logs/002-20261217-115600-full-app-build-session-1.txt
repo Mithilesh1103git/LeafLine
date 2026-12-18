@@ -26,10 +26,10 @@
        8 +```powershell                                                  
        9 +# Required: PostgreSQL connection string                       
       10 +dotnet user-secrets set "ConnectionStrings:DefaultConnection" "
-         +Host=localhost;Port=5432;Database=leafline;Username=<db-user>;P
+         +**x**y**z**
          +assword=<db-password>"                                         
       11 +                                                               
-      12 +# Optional: creates demo@leafline.com (Shopper) at startup. Ski
+      12 +# Optional: creates **x**y**z** (Shopper) at startup. Ski
          +pped when unset.                                               
       13 +dotnet user-secrets set "Seed:DemoCustomerPassword" "<demo-pass
          +word>"                                                         
@@ -37,7 +37,7 @@
       15 +# Optional, but both must be set together: creates the store ad
          +min and grants the Admin role at startup                       
       16 +dotnet user-secrets set "Seed:AdminEmail" "<admin-email>"      
-      17 +dotnet user-secrets set "Seed:AdminPassword" "<admin-password>"
+      17 +dotnet user-secrets set "Seed:AdminPassword" "**x**y**z**"
       18 +```                                                            
       19 +                                                               
       20 +To review or remove secrets:                                   
@@ -144,7 +144,7 @@
 
   Verification
 
-  - dotnet build -o "$TEMP/leafline-verify" -p:UseAppHost=false succeeded with 0
+  - dotnet build -o "$TEMP/leafline-verify" -p:UseApp**x**y**z** succeeded with 0
     warnings and 0 errors.
   - I did not run the app or reproduce the race.
 
@@ -621,8 +621,8 @@
 
 ✻ Cogitated for 29s · done Wednesday 12:39 PM
 
-❯ ConnectionStrings:DefaultConnection = Host=localhost;Port=5432;Username=postg 
-  res;Password=<password>;Database=leaflet_dev                                  
+❯ ConnectionStrings:DefaultConnection = **x**y**z** 
+  res;Password=**x**y**z**;Database=leaflet_dev                                  
 
 ● That explains the mismatch. The app's connection string points at leaflet_dev,
   but the psql session I've been reading was connected to leafline_dev. Every
@@ -664,8 +664,8 @@
 
 ✻ Baked for 6s · done Wednesday 12:41 PM
 
-❯ ConnectionStrings:DefaultConnection = Host=localhost;Port=5432;Username=postg 
-  res;Password=<password>;Database=leafline_dev                                 
+❯ ConnectionStrings:DefaultConnection = **x**y**z** 
+  res;Password=**x**y**z**;Database=leafline_dev                                 
 
 ● The secret now points at leafline_dev, which is the database I checked in the
   earlier psql session. So the earlier results apply to the app as it's
@@ -1450,15 +1450,15 @@
 
 ● Update(C:/Users/mithi_w/mydata/git_repos/personal_repos/LeafLine/README.md)
   ⎿  Added 7 lines
-      17  dotnet user-secrets set "Seed:AdminPassword" "<admin-password>"
+      17  dotnet user-secrets set "Seed:AdminPassword" "**x**y**z**"
       18  ```
       19  
       20 +PayPal Sandbox credentials are needed for checkout. Create a sa
          +ndbox app at the PayPal Developer Dashboard and copy its client
          + ID and secret:                                                
-      21 +                                                               
+      **x**y**z** +                                                               
       22 +```powershell                                                  
-      23 +dotnet user-secrets set "PayPal:ClientId" "<sandbox-client-id>"
+      23 +dotnet user-secrets set "PayPal:ClientId" "**x**y**z**"
       24 +dotnet user-secrets set "PayPal:ClientSecret" "<sandbox-client-
          +secret>"                                                       
       25 +```                                                            
@@ -1508,8 +1508,8 @@
   Before you test
 
   1. Set the sandbox credentials:
-  dotnet user-secrets set "PayPal:ClientId" "<client-id>"
-  dotnet user-secrets set "PayPal:ClientSecret" "<client-secret>"
+  dotnet user-secrets set "PayPal:ClientId" "**x**y**z**"
+  dotnet user-secrets set "PayPal:ClientSecret" "**x**y**z**"
   2. Confirm PayPal Sandbox accepts INR. Orders are stored in INR, and PayPal's
      support for INR depends on the merchant account's country. If the sandbox
      rejects it, the create call will fail. The fix is to change the currency or
@@ -1592,7 +1592,7 @@
       42      public async Task<PaymentStart> StartAsync(Order order, str
           ing returnUrl)
       43      {
-      44          var token = await GetAccessTokenAsync();
+      44          var token = **x**y**z** GetAccessTokenAsync();
 
 ● Update(C:/Users/mithi_w/mydata/git_repos/personal_repos/LeafLine/Controllers/P
         urchaseController.cs)
@@ -1619,8 +1619,8 @@
   the PayPal secrets aren't in your user-secrets store yet. Run these from the
   LeafLine project folder, replacing the placeholders with your sandbox values:
 
-  dotnet user-secrets set "PayPal:ClientId" "<your-sandbox-client-id>"
-  dotnet user-secrets set "PayPal:ClientSecret" "<your-sandbox-client-secret>"
+  dotnet user-secrets set "PayPal:ClientId" "**x**y**z**"
+  dotnet user-secrets set "PayPal:ClientSecret" "**x**y**z**"
 
   Then confirm both key names exist. This prints names only, not values:
 
@@ -1746,11 +1746,11 @@
       46      public async Task<PaymentStart> StartAsync(Order order, str
           ing returnUrl)
       47      {
-      48 -        var token = await GetAccessTokenAsync();               
+      48 -        var token = **x**y**z** GetAccessTokenAsync();               
       48 +        string token;                                          
       49 +        try                                                    
       50 +        {                                                      
-      51 +            token = await GetAccessTokenAsync();               
+      51 +            token = **x**y**z** GetAccessTokenAsync();               
       52 +        }                                                      
       53 +        catch (HttpRequestException ex)                        
       54 +        {                                                      
@@ -2363,8 +2363,8 @@
       23 +    environment:                                               
       24 +      # Inside the compose network the database host is the ser
          +vice name, pgdb.                                               
-      25 +      ConnectionStrings__DefaultConnection: "Host=pgdb;Port=543
-         +2;Database=leafline_dev;Username=postgres;Password=${POSTGRES_P
+      25 +      ConnectionStrings__DefaultConnection: "**x**y**z**
+         +2;Database=leafline_dev;Username=postgres;Password=**x**y**z**
          +ASSWORD:?Set POSTGRES_PASSWORD in .env}"                       
       26 +      # PayPal Sandbox. Empty values keep the app running, and 
          +checkout then shows a payment-unavailable message.             
@@ -2434,7 +2434,7 @@
   - Secrets: the app reads its PayPal and seed values from .env (git-ignored).
     Your user secrets don't reach the container. .env.example lists the
     variables with placeholders only.
-  - Postgres password: compose.yml used to contain the literal admin. Both
+  - Postgres password: **x**y**z** used to contain the literal admin. Both
     services now read POSTGRES_PASSWORD from .env, so the file doesn't publish
     it. Put the password your database was created with into .env.
 

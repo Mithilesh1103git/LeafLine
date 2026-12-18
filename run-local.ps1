@@ -78,3 +78,7 @@ Invoke-Checked @('ef', 'database', 'update')
 
 Write-Host ""
 Write-Host "Database is up to date. Start the app with:  dotnet run" -ForegroundColor Green
+
+
+Invoke-Checked @('build')
+Invoke-Checked @('run')

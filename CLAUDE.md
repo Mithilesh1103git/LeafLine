@@ -32,7 +32,7 @@ Tests live in `tests/LeafLine.Tests` (xUnit). They cover the order and delivery 
 dotnet test tests/LeafLine.Tests -p:UseAppHost=false -p:BaseOutputPath="$TEMP/leafline-tests-bin/"
 ```
 
-The `BaseOutputPath` setting keeps the build away from the app's locked `bin` folder when the app is running. `LeafLine.csproj` excludes `tests\**` from compilation, so test code never ends up in the web app.
+The stock and access tests need a PostgreSQL database whose name contains "test", set in LEAFLINE_TEST_CONNECTION. Without it they are skipped. The `BaseOutputPath` setting keeps the build away from the app's locked `bin` folder when the app is running. `LeafLine.csproj` excludes `tests\**` from compilation, so test code never ends up in the web app.
 
 - The database connection string is `ConnectionStrings:DefaultConnection`. It is not in the repo. Supply it with user secrets or an environment variable.
 - If a running `LeafLine` process holds `bin\Debug\net11.0\LeafLine.exe`, `dotnet build` fails with MSB3027/MSB3021. Do not kill the user's process. To check compilation, build to a temporary folder:
@@ -63,7 +63,7 @@ Set these with `dotnet user-secrets set "<key>" "<value>"`. Never commit values.
 ## Code layout
 
 - Controllers: HomeController, AuthController (sign-in and sign-up), ShoppingController (catalogue), AdminController (admin workflows), PurchaseController (cart, checkout, and payment return), and OrderController (order history and delivery tracking).
-- Services: OrderService contains cart, checkout, order, stock, payment-state, and delivery-status rules. Services/Payments/PaymentProvider.cs defines the payment boundary; SimulatedPaymentProvider is currently registered.
+- Services: OrderService contains cart, checkout, order, stock, payment-state, and delivery-status rules. Services/Payments/PaymentProvider.cs defines the payment boundary. PayPalPaymentProvider is registered in Program.cs; SimulatedPaymentProvider is kept for demos and tests only.
 - Models/Database: EF entities include Product, Order, OrderItem, Delivery, ApplicationUser, Cart, CartItem, DeliveryCity, and OrderStatusChange, with ApplicationDbContext. DbSeeder is in CreateApplicationUser.cs.
 - Models/AuthManagement, Models/Shopping, Models/Admin, Models/OrderManagement, and Models/PurchaseManagement contain area-specific view models.
 - Views/Shared/_Layout.cshtml is the main layout. Views/Auth and Views/Home/Index.cshtml are standalone pages with their own HTML and palette. Purchase and order views live in Views/PurchaseManagement and Views/OrderManagement.
@@ -82,10 +82,10 @@ Set these with `dotnet user-secrets set "<key>" "<value>"`. Never commit values.
 
 ## Known gaps and issues
 
-- PayPal Sandbox is not integrated yet. The current SimulatedPaymentProvider trusts the outcome in the return query and is only a demo stand-in; do not treat it as a real payment provider.
-- No product catalogue seed data. The PRD requires at least 25 plants and 10 pots or supplies. Delivery cities are seeded at startup; verify the seed list against the PRD's minimum of six cities.
+- PayPal Sandbox credentials were verified with a token request. A real approval on the sandbox page has not been done by hand. SimulatedPaymentProvider trusts the return query and must not be used for real payments.
+- Catalogue seeding runs at startup (Data/CatalogueSeeder.cs): 25 plants, 5 pots, and 5 supplies, plus six delivery cities. Products are only added when missing.
 - Cart, checkout, order creation, order history, delivery tracking, and admin order/delivery/city actions now exist in the working tree, but they still need end-to-end verification against the intended database.
-- AddToCartAsync currently raises an unhandled DbUpdateConcurrencyException at SaveChangesAsync. Identify the affected EF entity and failed SQL operation before changing the code.
+- Cart writes (add, update quantity, remove) retry after a write conflict, log it, and re-read the cart (OrderService.RunCartWriteAsync). Real concurrent use has not been tested.
 - AuthController.Login writes the user's email to the console. Remove or mask it before production.
 - The "Forgot password?" link on the sign-in page points to a non-existent Account controller.
 - Email confirmation is not implemented. New accounts are created with EmailConfirmed unset.

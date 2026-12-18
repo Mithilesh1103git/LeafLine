@@ -2,6 +2,7 @@ using LeafLine.Models;
 using LeafLine.Models.Database;
 using LeafLine.Services.Payments;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace LeafLine.Services;
 
@@ -19,11 +20,16 @@ public sealed class OrderService
 {
     public const int MaxQuantityPerLine = 99;
 
-    private readonly ApplicationDbContext _db;
+    // How many times a cart write is retried after a conflict with another request.
+    private const int CartWriteAttempts = 3;
 
-    public OrderService(ApplicationDbContext db)
+    private readonly ApplicationDbContext _db;
+    private readonly ILogger<OrderService> _logger;
+
+    public OrderService(ApplicationDbContext db, ILogger<OrderService> logger)
     {
         _db = db;
+        _logger = logger;
     }
 
     // ---------- Cart ----------
@@ -67,7 +73,10 @@ public sealed class OrderService
         return new CartViewModel { Lines = lines };
     }
 
-    public async Task<ServiceResult> AddToCartAsync(string userId, Guid productId, int quantity)
+    public Task<ServiceResult> AddToCartAsync(string userId, Guid productId, int quantity)
+        => RunCartWriteAsync(() => AddToCartAsyncOnce(userId, productId, quantity), "AddToCart");
+
+    private async Task<ServiceResult> AddToCartAsyncOnce(string userId, Guid productId, int quantity)
     {
         if (quantity < 1 || quantity > MaxQuantityPerLine)
             return ServiceResult.Fail($"Choose a quantity between 1 and {MaxQuantityPerLine}.");
@@ -100,7 +109,10 @@ public sealed class OrderService
         return ServiceResult.Ok();
     }
 
-    public async Task<ServiceResult> UpdateQuantityAsync(string userId, Guid productId, int quantity)
+    public Task<ServiceResult> UpdateQuantityAsync(string userId, Guid productId, int quantity)
+        => RunCartWriteAsync(() => UpdateQuantityAsyncOnce(userId, productId, quantity), "UpdateQuantity");
+
+    private async Task<ServiceResult> UpdateQuantityAsyncOnce(string userId, Guid productId, int quantity)
     {
         // Include the cart: UpdatedAtUtc is written through item.Cart below, and that navigation is null unless loaded.
         var item = await _db.CartItems.Include(i => i.Cart)
@@ -124,7 +136,10 @@ public sealed class OrderService
         return ServiceResult.Ok();
     }
 
-    public async Task<ServiceResult> RemoveItemAsync(string userId, Guid productId)
+    public Task<ServiceResult> RemoveItemAsync(string userId, Guid productId)
+        => RunCartWriteAsync(() => RemoveItemAsyncOnce(userId, productId), "RemoveItem");
+
+    private async Task<ServiceResult> RemoveItemAsyncOnce(string userId, Guid productId)
     {
         var item = await _db.CartItems.FirstOrDefaultAsync(i => i.Cart.UserId == userId && i.ProductId == productId);
         if (item is not null)
@@ -340,6 +355,31 @@ public sealed class OrderService
 
         await _db.SaveChangesAsync();
         return ServiceResult.Ok();
+    }
+
+    /// <summary>
+    /// Runs one cart write. When another request changed the same rows at the same time, EF throws
+    /// DbUpdateConcurrencyException (a row was deleted) or DbUpdateException (a unique key was inserted twice).
+    /// The conflict is logged, the stale tracked state is cleared, and the write is retried from fresh rows.
+    /// After the last attempt the shopper is told to try again. The error is not hidden.
+    /// </summary>
+    private async Task<ServiceResult> RunCartWriteAsync(Func<Task<ServiceResult>> write, string action)
+    {
+        for (var attempt = 1; attempt <= CartWriteAttempts; attempt++)
+        {
+            try
+            {
+                return await write();
+            }
+            catch (DbUpdateException ex)
+            {
+                _logger.LogWarning(ex, "Cart {Action} conflicted with another request (attempt {Attempt} of {Max}).",
+                    action, attempt, CartWriteAttempts);
+                _db.ChangeTracker.Clear();
+            }
+        }
+
+        return ServiceResult.Fail("Your cart was changed by another request while we were saving. Please try again.");
     }
 
     // ---------- Helpers ----------

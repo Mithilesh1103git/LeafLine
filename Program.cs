@@ -137,3 +137,6 @@ app.MapControllerRoute(
 
 
 app.Run();
+
+// Lets the integration tests host this app (see tests/LeafLine.Tests).
+public partial class Program { }

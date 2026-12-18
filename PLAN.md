@@ -232,3 +232,11 @@ Use decimal values for money. Snapshot product names/prices into order items so 
 - Each PayPal call fetches a new access token. Caching the token would reduce calls.
 - No product seed data yet, so there is nothing to add to the cart until products are added in the admin area.
 - Admin order actions depend on the order and delivery statuses being maintained separately. Delivered on the order does not update the delivery, and the reverse also holds.
+
+### 2026-12-18 (evaluation readiness)
+
+- Cart writes retry after a write conflict instead of failing (OrderService.RunCartWriteAsync).
+- Clean PostgreSQL check: migrations applied, startup seeding ran (25 plants, 5 pots, 5 supplies, 6 cities, contact row, roles, admin and demo accounts when started in Development). The app starts without errors.
+- Tests: 59 in total. 44 need no database (rules, validation, PayPal outcome handling). 15 need LEAFLINE_TEST_CONNECTION: stock decrement and restock, and shopper/admin access. All 59 pass against the test database.
+- PayPal Sandbox credentials confirmed with a token request. Success, cancel, decline, and mismatch handling tested with a fake responder. A real approval on the sandbox page is still to be done by hand.
+- README test checklist: 10 checks, each backed by a passing test. Hand checks listed separately.

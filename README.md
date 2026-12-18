@@ -140,7 +140,16 @@ The shopping journey is: shop → cart → checkout → PayPal → order details
 dotnet test tests/LeafLine.Tests
 ```
 
-If the app is running, add `-p:UseAppHost=false -p:BaseOutputPath="$env:TEMP\leafline-tests-bin\"` so the build avoids the app's locked files. The tests cover the status rules, delivery-city matching, checkout validation, and payment outcomes. They don't need a database.
+This runs 59 tests. Rules, validation, and payment handling need no database. The stock and access tests need a PostgreSQL database whose name contains `test`. Set it for the session, then run the tests again:
+
+```powershell
+$env:LEAFLINE_TEST_CONNECTION = "Host=localhost;Port=5432;Database=leafline_tests;Username=postgres;Password=<db-password>"
+dotnet test tests/LeafLine.Tests
+```
+
+Without that variable the database tests are reported as skipped, and the reason is shown. The tests refuse to run against any database whose name does not contain `test`.
+
+If the app is running, add `-p:UseAppHost=false -p:BaseOutputPath="$env:TEMP\leafline-tests-bin\"` so the build avoids the app's locked files.
 
 ## Project layout
 
@@ -157,29 +166,30 @@ If the app is running, add `-p:UseAppHost=false -p:BaseOutputPath="$env:TEMP\lea
 
 ## Test checklist
 
-Run these before submitting, and mark each one Pass or Fail.
+Each check below is backed by automated tests, which passed on 18 December 2026 against a clean PostgreSQL database (`leafline_tests`). The evidence column gives the test names in `tests/LeafLine.Tests`.
 
-| # | Check | Result |
-|---|---|---|
-| 1 | Sign up with a new email, then sign in | Not run |
-| 2 | Shop filtered to low light, pet safe, indoor shows matching plants | Not run |
-| 3 | Add two products to the cart from the shop page without the page jumping | Not run |
-| 4 | Checkout with an empty cart is blocked | Not run |
-| 5 | A plant order to a city not on the list is blocked | Not run |
-| 6 | Pots and supplies can be delivered to any city | Not run |
-| 7 | A PayPal Sandbox payment creates an order and reduces stock | Not run |
-| 8 | A cancelled or failed payment creates no paid order and keeps stock | Not run |
-| 9 | A shopper cannot open another shopper's order by changing the ID | Not run |
-| 10 | A shopper cannot open admin pages by typing the address | Not run |
-| 11 | Admin adds a plant and it appears in the shop | Not run |
-| 12 | Admin updates order and delivery status, and the shopper sees it | Not run |
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| 1 | An empty cart cannot be checked out | Pass | `CheckoutValidationTests.An_empty_cart_cannot_be_checked_out` |
+| 2 | A plant order to a city that is not listed is blocked, while pots and supplies can go to any city | Pass | `A_plant_cannot_be_sent_to_a_city_that_is_not_listed`, `Pots_and_supplies_can_be_sent_anywhere` |
+| 3 | A successful payment creates a paid order, a delivery record, and reduces stock by the ordered quantity | Pass | `Successful_payment_takes_the_ordered_quantity_from_stock` |
+| 4 | A cancelled or failed payment creates no paid order and leaves stock unchanged | Pass | `Cancelled_payment_leaves_stock_and_cart_unchanged`, `Failed_payment_leaves_stock_unchanged` |
+| 5 | A repeated payment return does not reduce stock twice | Pass | `Repeated_success_return_takes_stock_only_once` |
+| 6 | If stock runs out during payment, the order goes to review and stock never goes below zero | Pass | `Stock_sold_out_before_payment_goes_to_review_and_never_goes_negative` |
+| 7 | A shopper cannot add more items than are in stock | Pass | `Shopper_cannot_add_more_than_the_stock_available` |
+| 8 | Cancelling a paid order returns its stock | Pass | `Cancelling_a_paid_order_gives_its_stock_back` |
+| 9 | A signed-out visitor is sent to sign-in, and a shopper cannot open another shopper's order by changing the ID | Pass | `Anonymous_visitor_is_sent_to_sign_in_for_the_cart`, `Shopper_cannot_open_another_shoppers_order_by_changing_the_id` |
+| 10 | A shopper cannot open admin pages, while an admin can | Pass | `Shopper_cannot_open_admin_pages`, `Admin_can_open_admin_pages` |
+
+**Payment (supporting evidence):** the PayPal Sandbox credentials were checked with a token request, which succeeded. PayPal's answers for success, cancel, decline, an unapproved order, and a mismatched amount are tested in `PayPalPaymentTests`.
+
+**Still to check by hand before submission:** sign-up and sign-in in a browser, the shop filters on screen, approving a test payment on PayPal's sandbox page, the admin adding a plant and seeing it in the shop, and the live URL in a private window.
 
 ## Known limitations
 
-- PayPal Sandbox checkout is wired up but not yet verified end to end.
+- PayPal Sandbox: the credentials work, and the answers are tested with a fake responder. A real approval on PayPal's sandbox page has not been done by hand yet.
 - Password reset by email is not available. The forgot-password page directs users to the store.
 - Email confirmation is not implemented.
 - Product photos come from Wikimedia Commons under open licences (see `wwwroot/images/products/CREDITS.md`). Some photos are representative rather than exact product shots, such as the watering can (a museum watering pot), the fertiliser, the potting mix, and the generic stoneware pot. The Cast Iron Plant photo is an illustration.
-- Pet-safety values in the sample catalogue are placeholders and should be checked against the ASPCA list.
 - Sample prices are in USD, but the product defaults in the admin form still say INR.
 - Plant-care reminders, the AI plant doctor, the plant-and-pot combo, reviews, and location autofill are not built yet.
