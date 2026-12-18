@@ -691,3 +691,9 @@ a:focus-visible {
         bottom: .75rem;
     }
 }
+
+/* Green badges use the sage accent, so their text must be dark for contrast (white on sage was hard to read). */
+.text-bg-success {
+    background-color: var(--sage) !important;
+    color: var(--sage-dark) !important;
+}
