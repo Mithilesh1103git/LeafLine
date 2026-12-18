@@ -3,6 +3,7 @@ using LeafLine.Models;
 using LeafLine.Models.Database;
 using LeafLine.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,10 +18,41 @@ public class AdminController : Controller
     private readonly ApplicationDbContext _db;
     private readonly OrderService _orders;
 
-    public AdminController(ApplicationDbContext db, OrderService orders)
+    private readonly UserManager<ApplicationUser> _userManager;
+
+    public AdminController(ApplicationDbContext db, OrderService orders, UserManager<ApplicationUser> userManager)
     {
         _db = db;
         _orders = orders;
+        _userManager = userManager;
+    }
+
+    // ---------- Password reset for a user ----------
+
+    public IActionResult ResetUserPassword()
+    {
+        ViewData["Title"] = "Reset a user's password | LeafLine Admin";
+        return View();
+    }
+
+    // Creates a one-time reset link. The admin gives it to the user. Nothing is emailed, and the link is shown only here.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetUserPassword(string email)
+    {
+        ViewData["Title"] = "Reset a user's password | LeafLine Admin";
+
+        var user = string.IsNullOrWhiteSpace(email) ? null : await _userManager.FindByEmailAsync(email.Trim());
+        if (user is null)
+        {
+            ViewData["Error"] = "No account has that email address.";
+            return View();
+        }
+
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+        ViewData["ResetLink"] = Url.Action("ResetPassword", "Auth", new { userId = user.Id, token }, Request.Scheme);
+        ViewData["ResetEmail"] = user.Email;
+        return View();
     }
 
     private string AdminUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;

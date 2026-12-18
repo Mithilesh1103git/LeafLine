@@ -16,6 +16,42 @@ public class AuthController : Controller
         _userManager = userManager;
     }
 
+    // Opened from a one-time link that an administrator created (see Admin > Reset a user's password).
+    public IActionResult ResetPassword(string userId, string token)
+    {
+        ViewData["Title"] = "Set a new password | LeafLine";
+        return View(new ResetPasswordViewModel { UserId = userId ?? string.Empty, Token = token ?? string.Empty });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+    {
+        ViewData["Title"] = "Set a new password | LeafLine";
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        var user = await _userManager.FindByIdAsync(model.UserId);
+        if (user is null)
+        {
+            ModelState.AddModelError(string.Empty, "This reset link is not valid. Ask the store for a new one.");
+            return View(model);
+        }
+
+        // Identity checks the token: it is single-use, expires, and stops working once the password changes.
+        var result = await _userManager.ResetPasswordAsync(user, model.Token, model.Password);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
+            return View(model);
+        }
+
+        TempData["Success"] = "Your password has been changed. Sign in with your new password.";
+        return RedirectToAction(nameof(UserLogin));
+    }
+
     // Accepts the page the shopper was sent from, so they return there after signing in.
     public IActionResult UserLogin(string? returnUrl = null)
     {

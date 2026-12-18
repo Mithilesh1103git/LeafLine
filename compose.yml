@@ -6,7 +6,7 @@
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: "postgres"
+      POSTGRES_USER: "${POSTGRES_USER:?Set POSTGRES_USER in .env}"
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
       POSTGRES_DB: "leafline_dev"
     networks:
@@ -30,7 +30,8 @@
     restart: always
     environment:
       # Inside the compose network the database host is the service name, pgdb.
-      ConnectionStrings__DefaultConnection: "Host=pgdb;Port=5432;Database=leafline_dev;Username=postgres;Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      ConnectionStrings__DefaultConnection: "Host=${POSTGRES_HOST:?Set POSTGRES_HOST in .env};Port=${POSTGRES_PORT:?Set POSTGRES_PORT in .env};Database=${POSTGRES_DB:?Set POSTGRES_DB in .env};Username=${POSTGRES_USER:?Set POSTGRES_USER in .env};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env};"
+      # ConnectionStrings__DefaultConnection: "Host=${POSTGRES_HOST:?Set POSTGRES_HOST in .env};Port=${POSTGRES_PORT:?Set POSTGRES_PORT in .env};Database=${POSTGRES_DB:?Set POSTGRES_DB in .env};Username=${POSTGRES_USER:?Set POSTGRES_USER in .env};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env};SSL Mode=Require"
       # PayPal Sandbox. Empty values keep the app running, and checkout then shows a payment-unavailable message.
       PayPal__ClientId: "${PAYPAL_CLIENT_ID:-}"
       PayPal__ClientSecret: "${PAYPAL_CLIENT_SECRET:-}"

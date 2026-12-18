@@ -168,7 +168,7 @@ public class DbSeeder
         db.StoreContacts.Add(new StoreContact
         {
             Id = StoreContact.SingletonId,
-            SupportEmail = "mithileshnakade@gmail.com",
+            SupportEmail = "**x**y**z**",
             SupportPhone = "1231231231"
         });
         await db.SaveChangesAsync();

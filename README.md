@@ -2,7 +2,7 @@
 
 LeafLine is an online plant store. Shoppers browse plants, pots, and gardening supplies, put them in a cart, check out through PayPal Sandbox, and track their deliveries. Administrators manage the catalogue, orders, deliveries, and the cities where plants can be delivered.
 
-**Live URL:** not deployed yet.
+**Live URL:** https://leafline-web-latest.onrender.com/
 
 ## What the app does
 
@@ -20,6 +20,17 @@ LeafLine is an online plant store. Shoppers browse plants, pots, and gardening s
 - Add, edit, activate, and deactivate products. Products are never deleted, so order history stays intact.
 - Review orders, change order status (only allowed steps), record delivery status and tracking, and see the full change history.
 - Open or close delivery cities.
+
+## Beyond the minimum brief
+
+- **Admin area:** dashboard, product management, order and delivery management with an audit history, delivery city management, contact details editing, and password reset links for users.
+- **Stock safety:** stock is reserved only after payment succeeds, using conditional updates that cannot go negative. Orders with no stock left go to review.
+- **Payments:** PayPal Sandbox with server-side capture and checks on the amount, currency, and order reference.
+- **Shopper experience:** add to cart without reloading the page, quantities shown on product cards, a cart count badge, a profile menu, and a fixed-answer help panel.
+- **Contact and guide:** a Contact Us page driven by admin-editable details, a shopper guide, and a privacy policy page.
+- **Product photos:** 34 openly licensed photos from Wikimedia Commons, with credits in `wwwroot/images/products/CREDITS.md`.
+- **Security:** role-based access checked on the server, one-time reset links, sign-out by POST, and stale sign-in cookies are cleared automatically.
+- **Hosting:** Docker and Docker Compose setup, and the app is deployed on Render.
 
 ## Technology
 
@@ -183,7 +194,7 @@ Each check below is backed by automated tests, which passed on 18 December 2026 
 
 **Payment (supporting evidence):** the PayPal Sandbox credentials were checked with a token request, which succeeded. PayPal's answers for success, cancel, decline, an unapproved order, and a mismatched amount are tested in `PayPalPaymentTests`.
 
-**Still to check by hand before submission:** sign-up and sign-in in a browser, the shop filters on screen, approving a test payment on PayPal's sandbox page, the admin adding a plant and seeing it in the shop, and the live URL in a private window.
+**Still to check by hand:** sign-up and sign-in in a browser, the shop filters on screen, approving a test payment on PayPal's sandbox page, and the admin adding a plant and seeing it in the shop. The live URL responds with HTTP 200. It should also be opened in a private window to confirm.
 
 ## Known limitations
 

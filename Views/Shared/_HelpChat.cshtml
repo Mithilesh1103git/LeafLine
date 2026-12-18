@@ -1,0 +1,26 @@
+<div class="help-chat">
+    <button type="button" class="help-fab" id="help-fab" aria-controls="help-panel" aria-expanded="false" aria-label="Open help">?</button>
+
+    <section class="help-panel" id="help-panel" role="dialog" aria-modal="false" aria-labelledby="help-title" hidden>
+        <header class="help-header">
+            <h2 class="help-title" id="help-title">LeafLine help</h2>
+            <button type="button" class="help-close" aria-label="Close help">&times;</button>
+        </header>
+        <p class="help-intro">Choose a question to see its answer. This help uses fixed answers and does not use AI.</p>
+
+        <div class="help-questions">
+            @foreach (var (faq, index) in LeafLine.Models.HelpFaqs.All.Select((faq, index) => (faq, index)))
+            {
+                <div class="help-item">
+                    <button type="button" class="help-q" aria-expanded="false" aria-controls="help-answer-@index">
+                        <span class="help-topic">@faq.Topic</span>
+                        <span>@faq.Question</span>
+                    </button>
+                    <p class="help-a" id="help-answer-@index" hidden>@faq.Answer</p>
+                </div>
+            }
+        </div>
+
+        <p class="help-fallback">Still need help? <a asp-controller="Contact" asp-action="Index">Contact support</a></p>
+    </section>
+</div>

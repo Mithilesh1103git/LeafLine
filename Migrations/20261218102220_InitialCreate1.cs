@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace LeafLine.Migrations;
 
 /// <inheritdoc />
-public partial class _20261217150943_InitialCreate : Migration
+public partial class _20261218102220_InitialCreate1 : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -93,6 +93,22 @@ public partial class _20261217150943_InitialCreate : Migration
             constraints: table =>
             {
                 table.PrimaryKey("PK_Products", x => x.Id);
+            });
+
+        migrationBuilder.CreateTable(
+            name: "StoreContacts",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                SupportEmail = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                SupportPhone = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                UpdatedAtUtc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                UpdatedByUserId = table.Column<string>(type: "character varying(450)", maxLength: 450, nullable: true)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_StoreContacts", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
@@ -479,6 +495,9 @@ public partial class _20261217150943_InitialCreate : Migration
 
         migrationBuilder.DropTable(
             name: "OrderStatusChanges");
+
+        migrationBuilder.DropTable(
+            name: "StoreContacts");
 
         migrationBuilder.DropTable(
             name: "AspNetRoles");

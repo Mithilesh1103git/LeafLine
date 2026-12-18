@@ -240,3 +240,9 @@ Use decimal values for money. Snapshot product names/prices into order items so 
 - Tests: 59 in total. 44 need no database (rules, validation, PayPal outcome handling). 15 need LEAFLINE_TEST_CONNECTION: stock decrement and restock, and shopper/admin access. All 59 pass against the test database.
 - PayPal Sandbox credentials confirmed with a token request. Success, cancel, decline, and mismatch handling tested with a fake responder. A real approval on the sandbox page is still to be done by hand.
 - README test checklist: 10 checks, each backed by a passing test. Hand checks listed separately.
+
+### 2026-12-18 (fixed help panel)
+
+- Added a floating help button for signed-in shoppers. It opens a fixed FAQ panel with delivery, payment, plant care, and order tracking questions. Answers come from the PRD and existing behaviour only. No AI, external service, or order data. Includes a Contact support link to the existing contact page.
+- Keyboard: Enter or Space opens and answers; Escape closes; focus moves in on open, returns to the button on close, and Tab stays inside the panel.
+- Not yet checked in a browser.
